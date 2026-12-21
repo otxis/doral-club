@@ -6,7 +6,7 @@ import {
   useTransform,
   type PanInfo,
 } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Expand, MoveHorizontal } from 'lucide-react';
+import { Expand } from 'lucide-react';
 import { ASSETS } from '../lib/assets';
 import { EASES, usePrefersReducedMotion } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
@@ -32,7 +32,6 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
   const dragX = useMotionValue(0);
   const dragRotate = useTransform(dragX, [-260, 0, 260], [-6.5, 0, 6.5]);
 
-  const activeResidence = residences[activeIndex];
   const openResidence = useMemo(
     () => residences.find((r) => r.id === openResidenceId) ?? null,
     [residences, openResidenceId]
@@ -337,43 +336,6 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
           </AnimatePresence>
         </div>
       </div>
-
-      {/* Bottom Deck Navigation Controls */}
-      <motion.div
-        animate={{ opacity: zoomingIn ? 0 : 1 }}
-        transition={{ duration: 0.3 }}
-        className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 pt-6"
-      >
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#4A3C35]/72">
-          <MoveHorizontal className="h-4 w-4 text-[#8294A4]" strokeWidth={1.5} />
-          <span>{t.interiores.dragHint}</span>
-        </div>
-
-        {/* Prev / Progress / Next */}
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={goPrev}
-            className="inline-flex items-center gap-2 rounded-full border border-[#8A8074]/40 bg-[#9EA3A6]/18 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A3C35] transition-all hover:border-[#4A3C35] hover:bg-[#4A3C35] hover:text-[#DBD6CC]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-            <span>{t.interiores.prev}</span>
-          </button>
-
-          <span className="min-w-[4rem] text-center text-xs font-semibold tracking-[0.18em] text-[#4A3C35] tabular-nums">
-            {activeResidence.code}
-          </span>
-
-          <button
-            type="button"
-            onClick={goNext}
-            className="inline-flex items-center gap-2 rounded-full border border-[#8A8074]/40 bg-[#9EA3A6]/18 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A3C35] transition-all hover:border-[#4A3C35] hover:bg-[#4A3C35] hover:text-[#DBD6CC]"
-          >
-            <span>{t.interiores.next}</span>
-            <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </button>
-        </div>
-      </motion.div>
 
       {/* Fullscreen Immersive Interior Gallery & Blurred Floorplan Modal */}
       <InteriorImmersiveModal

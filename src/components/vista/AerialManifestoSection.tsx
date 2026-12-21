@@ -71,8 +71,28 @@ export function AerialManifestoSection() {
       data-telemetry="dark"
       className="relative overflow-x-clip bg-[#DBD6CC] text-[#4A3C35]"
     >
-      {/* Editorial Architectural Manifesto */}
+      {/* Editorial Architectural Manifesto with Soft Beach Background (VERT_playa) */}
       <div className="relative overflow-clip px-6 pb-16 pt-24 sm:px-10 sm:pb-24 sm:pt-32 lg:pl-24 lg:pr-14">
+        {ASSETS.manifestoBeach && (
+          <>
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+              <SmartImage
+                src={ASSETS.manifestoBeach}
+                alt=""
+                className="h-full w-full object-cover object-center opacity-50"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1]"
+              style={{
+                background:
+                  'linear-gradient(180deg, #DBD6CC 0%, rgba(219,214,204,0.58) 38%, rgba(219,214,204,0.68) 72%, #DBD6CC 100%), radial-gradient(ellipse 75% 70% at 32% 52%, rgba(219,214,204,0.62) 0%, rgba(219,214,204,0.18) 100%)',
+              }}
+            />
+          </>
+        )}
+
         <PalmShadow side="right" />
 
         <div className="relative z-10 mx-auto max-w-6xl">

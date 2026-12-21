@@ -177,6 +177,8 @@ export interface TranslationSchema {
           cocinaComedor: { title: string; caption: string };
           salaExterna: { title: string; caption: string };
           terrazaPiscina: { title: string; caption: string };
+          habitacion: { title: string; caption: string };
+          bano: { title: string; caption: string };
         };
         plans: {
           clean: string;
@@ -195,6 +197,8 @@ export interface TranslationSchema {
           fachada: { title: string; caption: string };
           dobleAltura: { title: string; caption: string };
           mezzanineTv: { title: string; caption: string };
+          habitacion: { title: string; caption: string };
+          bano: { title: string; caption: string };
         };
         plans: {
           level1: string;
@@ -214,6 +218,8 @@ export interface TranslationSchema {
           fachada: { title: string; caption: string };
           comedorSala: { title: string; caption: string };
           cocinaComedor: { title: string; caption: string };
+          habitacion: { title: string; caption: string };
+          bano: { title: string; caption: string };
         };
         plans: {
           clean: string;
@@ -294,7 +300,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       hero: {
         eyebrow: 'San Antero · Caribe Colombiano',
         headlineLines: ['El Doral', 'San Antero'],
-        tagline: 'Club Campestre y de Playa · Diez hectáreas de arquitectura serena a diez minutos del mar.',
+        tagline: 'Club Campestre y de Playa · Catorce hectáreas de arquitectura serena a diez minutos del mar.',
         scrollCue: 'Deslizar para recorrer',
         exploreResidences: 'Explorar Interiores',
       },
@@ -305,7 +311,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           'al ritmo pausado de la brisa',
           'y el verde del Caribe.',
         ],
-        body: 'El Doral San Antero integra 186 lotes y residencias contemporáneas entre alamedas arboladas, espejos de agua y un club social concebido para habitar todo el año con privacidad, sombra natural y cercanía inmediata a las playas del Golfo de Morrosquillo.',
+        body: 'El Doral San Antero integra 147 lotes y residencias contemporáneas entre alamedas arboladas, espejos de agua y un club social concebido para habitar todo el año con privacidad, sombra natural y cercanía inmediata a las playas del Golfo de Morrosquillo.',
         aerialEyebrow: 'Implantación Arquitectónica 3D',
         aerialTitle: 'Urbanismo abierto al paisaje',
         aerialCaption: 'Vías arboladas, retiros generosos y núcleo social articulado en torno a la piscina principal y el bohío.',
@@ -314,19 +320,19 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         eyebrow: 'Escala del Proyecto',
         items: [
           {
-            value: 10,
+            value: 14,
             suffix: '',
             label: 'Hectáreas',
             detail: 'Extensión campestre rodeada de bosque nativo',
           },
           {
-            value: 186,
+            value: 147,
             suffix: '',
             label: 'Lotes / Unidades',
             detail: 'Desarrollo por etapas de baja densidad',
           },
           {
-            value: 220,
+            value: 400,
             suffix: ' m²',
             label: 'Área desde',
             detail: 'Amplitud espacial pensada para la vida exterior',
@@ -617,6 +623,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
               title: 'Terraza con Piscina',
               caption: 'Ambiente privado de descanso y agua integrado al jardín residencial.',
             },
+            habitacion: {
+              title: 'Alcoba Principal',
+              caption: 'Refugio privado con ventilación cruzada, tonos serenos e iluminación natural.',
+            },
+            bano: {
+              title: 'Baño Privado',
+              caption: 'Acabados contemporáneos en piedra natural, grifería minimalista y gran amplitud.',
+            },
           },
           plans: {
             clean: 'Planta Arquitectónica',
@@ -657,6 +671,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
               title: 'Sala de TV en Mezzanine',
               caption: 'Estar íntimo elevado que conecta la suite del segundo nivel con los balcones.',
             },
+            habitacion: {
+              title: 'Suite Residencial',
+              caption: 'Habitación amplia concebida para el descanso silencioso y la frescura caribeña.',
+            },
+            bano: {
+              title: 'Baño de Suite',
+              caption: 'Diseño limpio con ducha amplia, texturas neutras y ventilación natural.',
+            },
           },
           plans: {
             level1: 'Nivel 1 · Planta Baja',
@@ -696,6 +718,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             cocinaComedor: {
               title: 'Cocina y Comedor',
               caption: 'Diseño funcional de cocina abierta conectado directamente a la zona social.',
+            },
+            habitacion: {
+              title: 'Alcoba Confortable',
+              caption: 'Espacio luminoso en paleta neutra con carpintería cálida y calma campestre.',
+            },
+            bano: {
+              title: 'Baño Completo',
+              caption: 'Distribución práctica con revestimientos sobrios y detalles arquitectónicos finos.',
             },
           },
           plans: {
@@ -778,7 +808,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       hero: {
         eyebrow: 'San Antero · Colombian Caribbean',
         headlineLines: ['El Doral', 'San Antero'],
-        tagline: 'Country & Beach Club · Ten hectares of serene coastal architecture ten minutes from the sea.',
+        tagline: 'Country & Beach Club · Fourteen hectares of serene coastal architecture ten minutes from the sea.',
         scrollCue: 'Scroll to explore',
         exploreResidences: 'Explore Interiors',
       },
@@ -789,7 +819,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           'by the unhurried rhythm of breeze',
           'and Caribbean greenery.',
         ],
-        body: 'El Doral San Antero brings together 186 lots and contemporary residences across tree-lined avenues, tranquil pools, and a private social club crafted for year-round coastal living—just minutes from the beaches of the Gulf of Morrosquillo.',
+        body: 'El Doral San Antero brings together 147 lots and contemporary residences across tree-lined avenues, tranquil pools, and a private social club crafted for year-round coastal living—just minutes from the beaches of the Gulf of Morrosquillo.',
         aerialEyebrow: '3D Architectural Implant',
         aerialTitle: 'Urbanism open to the landscape',
         aerialCaption: 'Shaded boulevards, generous setbacks, and a social heart anchored by the main pool and woven-palm bohío.',
@@ -798,19 +828,19 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         eyebrow: 'Project Scale',
         items: [
           {
-            value: 10,
+            value: 14,
             suffix: '',
             label: 'Hectares',
             detail: 'Countryside estate framed by native woodland',
           },
           {
-            value: 186,
+            value: 147,
             suffix: '',
             label: 'Lots / Units',
             detail: 'Low-density phased residential masterplan',
           },
           {
-            value: 220,
+            value: 400,
             suffix: ' m²',
             label: 'Area from',
             detail: 'Generous footprints built for indoor-outdoor living',
@@ -1101,6 +1131,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
               title: 'Pool Terrace',
               caption: 'Private leisure water court framed by lush coastal landscaping.',
             },
+            habitacion: {
+              title: 'Primary Bedroom',
+              caption: 'Private retreat with cross-ventilation, serene tones, and soft daylight.',
+            },
+            bano: {
+              title: 'Private Bathroom',
+              caption: 'Contemporary finishes in natural stone, minimalist fixtures, and spacious proportions.',
+            },
           },
           plans: {
             clean: 'Architectural Floorplan',
@@ -1141,6 +1179,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
               title: 'Mezzanine TV Lounge',
               caption: 'Elevated family sanctuary linking the upper suite to the open balconies.',
             },
+            habitacion: {
+              title: 'Residential Suite',
+              caption: 'Generous bedroom crafted for quiet rest and refreshing Caribbean airflow.',
+            },
+            bano: {
+              title: 'Suite Bathroom',
+              caption: 'Clean architectural lines with walk-in shower, neutral textures, and natural light.',
+            },
           },
           plans: {
             level1: 'Level 1 · Ground Floor',
@@ -1180,6 +1226,14 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             cocinaComedor: {
               title: 'Kitchen & Dining',
               caption: 'Efficient open kitchen seamlessly integrated with the social dining space.',
+            },
+            habitacion: {
+              title: 'Serene Bedroom',
+              caption: 'Bright interior in neutral tones with warm millwork and countryside calm.',
+            },
+            bano: {
+              title: 'Full Bathroom',
+              caption: 'Thoughtful layout with restrained surfaces and refined architectural detailing.',
             },
           },
           plans: {

@@ -69,6 +69,18 @@ export function getResidences(t: TranslationSchema): ResidenceModel[] {
           title: r.tipoA.photos.terrazaPiscina.title,
           caption: r.tipoA.photos.terrazaPiscina.caption,
         },
+        {
+          id: 'a-habitacion',
+          src: ASSETS.tipoA.habitacion,
+          title: r.tipoA.photos.habitacion.title,
+          caption: r.tipoA.photos.habitacion.caption,
+        },
+        {
+          id: 'a-bano',
+          src: ASSETS.tipoA.bano,
+          title: r.tipoA.photos.bano.title,
+          caption: r.tipoA.photos.bano.caption,
+        },
       ],
       plans: [
         { id: 'a-clean', label: r.tipoA.plans.clean, src: ASSETS.tipoA.planClean },
@@ -103,6 +115,18 @@ export function getResidences(t: TranslationSchema): ResidenceModel[] {
           src: ASSETS.tipoA2.mezzanineTv,
           title: r.tipoA2.photos.mezzanineTv.title,
           caption: r.tipoA2.photos.mezzanineTv.caption,
+        },
+        {
+          id: 'a2-habitacion',
+          src: ASSETS.tipoA2.habitacion,
+          title: r.tipoA2.photos.habitacion.title,
+          caption: r.tipoA2.photos.habitacion.caption,
+        },
+        {
+          id: 'a2-bano',
+          src: ASSETS.tipoA2.bano,
+          title: r.tipoA2.photos.bano.title,
+          caption: r.tipoA2.photos.bano.caption,
         },
       ],
       plans: [
@@ -139,6 +163,18 @@ export function getResidences(t: TranslationSchema): ResidenceModel[] {
           src: ASSETS.tipoB.cocinaComedor,
           title: r.tipoB.photos.cocinaComedor.title,
           caption: r.tipoB.photos.cocinaComedor.caption,
+        },
+        {
+          id: 'b-habitacion',
+          src: ASSETS.tipoB.habitacion,
+          title: r.tipoB.photos.habitacion.title,
+          caption: r.tipoB.photos.habitacion.caption,
+        },
+        {
+          id: 'b-bano',
+          src: ASSETS.tipoB.bano,
+          title: r.tipoB.photos.bano.title,
+          caption: r.tipoB.photos.bano.caption,
         },
       ],
       plans: [
