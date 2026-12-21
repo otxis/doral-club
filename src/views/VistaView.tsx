@@ -4,6 +4,7 @@ import { ScrollTelemetry } from '../components/ScrollTelemetry';
 import { HeroSection } from '../components/vista/HeroSection';
 import { AerialManifestoSection } from '../components/vista/AerialManifestoSection';
 import { StatsBandSection } from '../components/vista/StatsBandSection';
+import { CommercialSection } from '../components/vista/CommercialSection';
 import { MasterplanSection } from '../components/vista/MasterplanSection';
 import { LocationSection } from '../components/vista/LocationSection';
 import { AmenitiesSection } from '../components/vista/AmenitiesSection';
@@ -38,6 +39,7 @@ export function VistaView({ preloaderDone, onNavigate }: VistaViewProps) {
       <HeroSection preloaderDone={preloaderDone} onNavigate={onNavigate} />
       <AerialManifestoSection />
       <StatsBandSection />
+      <CommercialSection />
       <MasterplanSection />
       <LocationSection />
       <AmenitiesSection onNavigate={onNavigate} />

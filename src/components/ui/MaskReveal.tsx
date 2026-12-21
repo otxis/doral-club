@@ -158,19 +158,19 @@ export function PalmShadow({ side = 'right' }: { side?: 'left' | 'right' }) {
     >
       <path
         d="M410 10C315 58 215 112 115 215"
-        stroke="#0B3C44"
+        stroke="#4A3C35"
         strokeWidth="5"
         strokeLinecap="round"
       />
-      <path d="M365 38C305 18 242 20 185 45" stroke="#0B3C44" strokeWidth="14" strokeLinecap="round" />
-      <path d="M332 62C265 48 195 62 128 102" stroke="#0B3C44" strokeWidth="16" strokeLinecap="round" />
-      <path d="M294 92C225 88 152 112 88 164" stroke="#0B3C44" strokeWidth="15" strokeLinecap="round" />
-      <path d="M250 128C185 134 118 168 62 232" stroke="#0B3C44" strokeWidth="13" strokeLinecap="round" />
-      <path d="M204 166C148 184 96 226 54 294" stroke="#0B3C44" strokeWidth="11" strokeLinecap="round" />
-      <path d="M342 54C358 122 350 194 316 264" stroke="#0B3C44" strokeWidth="14" strokeLinecap="round" />
-      <path d="M300 84C314 152 296 226 252 298" stroke="#0B3C44" strokeWidth="14" strokeLinecap="round" />
-      <path d="M258 120C264 190 236 262 184 334" stroke="#0B3C44" strokeWidth="12" strokeLinecap="round" />
-      <path d="M214 156C212 222 178 286 128 352" stroke="#0B3C44" strokeWidth="10" strokeLinecap="round" />
+      <path d="M365 38C305 18 242 20 185 45" stroke="#4A3C35" strokeWidth="14" strokeLinecap="round" />
+      <path d="M332 62C265 48 195 62 128 102" stroke="#4A3C35" strokeWidth="16" strokeLinecap="round" />
+      <path d="M294 92C225 88 152 112 88 164" stroke="#4A3C35" strokeWidth="15" strokeLinecap="round" />
+      <path d="M250 128C185 134 118 168 62 232" stroke="#4A3C35" strokeWidth="13" strokeLinecap="round" />
+      <path d="M204 166C148 184 96 226 54 294" stroke="#4A3C35" strokeWidth="11" strokeLinecap="round" />
+      <path d="M342 54C358 122 350 194 316 264" stroke="#4A3C35" strokeWidth="14" strokeLinecap="round" />
+      <path d="M300 84C314 152 296 226 252 298" stroke="#4A3C35" strokeWidth="14" strokeLinecap="round" />
+      <path d="M258 120C264 190 236 262 184 334" stroke="#4A3C35" strokeWidth="12" strokeLinecap="round" />
+      <path d="M214 156C212 222 178 286 128 352" stroke="#4A3C35" strokeWidth="10" strokeLinecap="round" />
     </svg>
   );
 }

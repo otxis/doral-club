@@ -70,7 +70,7 @@ export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
       ref={sectionRef}
       data-chapter-index="0"
       data-telemetry="light"
-      className="relative h-[100dvh] min-h-[600px] w-full overflow-clip bg-[#0B3C44] text-[#F7F3EC]"
+      className="relative h-[100dvh] min-h-[600px] w-full overflow-clip bg-[#4A3C35] text-[#DBD6CC]"
     >
       {/* Full-Bleed Ambient Media Layer */}
       <div ref={mediaLayerRef} className="absolute inset-0 z-0 will-change-transform">
@@ -99,13 +99,13 @@ export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
         )}
       </div>
 
-      {/* Multi-stop Coastal Marine Scrim */}
+      {/* Multi-stop SW Dark Cove Scrim */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1]"
         style={{
           background:
-            'linear-gradient(180deg, rgba(11,60,68,0.52) 0%, rgba(11,60,68,0.22) 38%, rgba(11,60,68,0.38) 70%, rgba(11,60,68,0.76) 100%), radial-gradient(ellipse 74% 52% at 50% 48%, rgba(11,60,68,0.34) 0%, rgba(11,60,68,0) 100%)',
+            'linear-gradient(180deg, rgba(74,60,53,0.58) 0%, rgba(74,60,53,0.24) 38%, rgba(74,60,53,0.44) 70%, rgba(74,60,53,0.82) 100%), radial-gradient(ellipse 74% 52% at 50% 48%, rgba(74,60,53,0.38) 0%, rgba(74,60,53,0) 100%)',
         }}
       />
 
@@ -114,7 +114,7 @@ export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
         <div className="h-2" aria-hidden="true" />
 
         <div ref={contentRef} className="mx-auto flex max-w-4xl flex-col items-center will-change-transform">
-          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F7F3EC]/85 sm:text-xs">
+          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#DBD6CC]/90 sm:text-xs">
             {t.vista.hero.eyebrow}
           </p>
 
@@ -124,23 +124,23 @@ export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
             ready={preloaderDone}
             delay={0.08}
             lines={t.vista.hero.headlineLines}
-            className="font-[var(--font-editorial)] text-[clamp(3.25rem,8.6vw,7.4rem)] font-light leading-[0.94] tracking-[-0.015em] text-[#F7F3EC] drop-shadow-[0_4px_28px_rgba(11,60,68,0.42)]"
+            className="font-[var(--font-editorial)] text-[clamp(3.25rem,8.6vw,7.4rem)] font-light leading-[0.94] tracking-[-0.015em] text-[#DBD6CC] drop-shadow-[0_4px_28px_rgba(74,60,53,0.5)]"
             lineClassName="last:italic last:font-normal"
           />
 
           <span
             aria-hidden="true"
-            className="my-5 block h-[1px] w-16 bg-[#9E5A28]/90 sm:my-7 sm:w-20"
+            className="my-5 block h-[1px] w-16 bg-[#8294A4] sm:my-7 sm:w-20"
           />
 
-          <p className="max-w-xl text-sm font-light leading-relaxed text-[#F7F3EC]/88 sm:text-base">
+          <p className="max-w-xl text-sm font-light leading-relaxed text-[#DBD6CC]/92 sm:text-base">
             {t.vista.hero.tagline}
           </p>
 
           <button
             type="button"
             onClick={() => onNavigate('interiores')}
-            className="group mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#F7F3EC]/30 bg-[#0B3C44]/35 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F7F3EC] backdrop-blur-md transition-all duration-300 hover:border-[#9E5A28] hover:bg-[#9E5A28]/85"
+            className="group mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#DBD6CC]/38 bg-[#4A3C35]/48 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#DBD6CC] backdrop-blur-md transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
           >
             <span>{t.vista.hero.exploreResidences}</span>
             <ArrowRight
@@ -153,25 +153,25 @@ export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
         {/* Animated Vertical Scroll Indicator */}
         <div
           ref={cueRef}
-          className="flex flex-col items-center gap-2.5 text-[#F7F3EC]/80 will-change-transform"
+          className="flex flex-col items-center gap-2.5 text-[#DBD6CC]/85 will-change-transform"
         >
           <span className="text-[10px] font-medium uppercase tracking-[0.26em]">
             {t.vista.hero.scrollCue}
           </span>
-          <div className="relative h-10 w-[1px] overflow-hidden bg-[#F7F3EC]/25">
-            <span className="animate-scroll-drop block h-5 w-full bg-[#9E5A28]" />
+          <div className="relative h-10 w-[1px] overflow-hidden bg-[#DBD6CC]/28">
+            <span className="animate-scroll-drop block h-5 w-full bg-[#8294A4]" />
           </div>
         </div>
       </div>
 
-      {/* Coastal Sand Exit Veil (scrubbed on scroll into Manifesto) */}
+      {/* Draft of Mist Exit Veil (scrubbed on scroll into Manifesto) */}
       <div
         ref={exitVeilRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 opacity-0 will-change-opacity"
         style={{
           background:
-            'linear-gradient(180deg, rgba(247,243,236,0.34) 0%, rgba(247,243,236,0.85) 68%, #F7F3EC 100%)',
+            'linear-gradient(180deg, rgba(219,214,204,0.34) 0%, rgba(219,214,204,0.86) 68%, #DBD6CC 100%)',
         }}
       />
     </section>

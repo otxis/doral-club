@@ -26,8 +26,8 @@ export function SmartImage({
         aria-label={alt}
         className={`flex flex-col items-center justify-center p-6 text-center select-none ${
           darkFallback
-            ? 'bg-[#0E5A64]/35 text-[#F7F3EC]/70 border border-[#F7F3EC]/12'
-            : 'bg-[#EFE9DD] text-[#1A1A18]/55 border border-[#1A1A18]/10'
+            ? 'bg-[#4A3C35]/75 text-[#DBD6CC]/75 border border-[#9EA3A6]/22'
+            : 'bg-[#9EA3A6]/25 text-[#4A3C35]/70 border border-[#8A8074]/25'
         } ${className}`}
       >
         <span className="font-[var(--font-editorial)] text-lg italic tracking-wide">

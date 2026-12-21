@@ -93,7 +93,6 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
     }
   };
 
-  // Compute cyclic deck order so the stacked cards always sit visibly behind the active card
   const deckOrder = useMemo(() => {
     const items: Array<{ residence: ResidenceModel; depth: number }> = [];
     for (let offset = residences.length - 1; offset >= 0; offset--) {
@@ -104,8 +103,8 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
   }, [residences, activeIndex]);
 
   return (
-    <section className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-clip bg-[#F7F3EC] px-4 pb-10 pt-24 text-[#1A1A18] sm:px-8 sm:pt-28 lg:px-14">
-      {/* Subtle Ambient Motion Backdrop (paused when modal is open or reduced-motion) */}
+    <section className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-clip bg-[#DBD6CC] px-4 pb-10 pt-24 text-[#4A3C35] sm:px-8 sm:pt-28 lg:px-14">
+      {/* Subtle Ambient Motion Backdrop */}
       {!reducedMotion && ASSETS.videos.interiores && !openResidenceId && (
         <video
           src={ASSETS.videos.interiores}
@@ -131,13 +130,13 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
         className="relative z-10 mx-auto flex w-full max-w-6xl flex-col justify-between gap-5 md:flex-row md:items-end"
       >
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#9E5A28] sm:text-[11px]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8A8074] sm:text-[11px]">
             {t.interiores.eyebrow}
           </p>
-          <h1 className="mt-1.5 font-[var(--font-editorial)] text-[clamp(2.1rem,4.4vw,3.8rem)] font-light leading-[1.02] text-[#0B3C44]">
+          <h1 className="mt-1.5 font-[var(--font-editorial)] text-[clamp(2.1rem,4.4vw,3.8rem)] font-light leading-[1.02] text-[#4A3C35]">
             {t.interiores.title}
           </h1>
-          <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#1A1A18]/72 sm:text-sm">
+          <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#4A3C35]/78 sm:text-sm">
             {t.interiores.subtitle}
           </p>
         </div>
@@ -153,8 +152,8 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                 onClick={() => setActiveIndex(idx)}
                 className={`rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-all duration-300 ${
                   selected
-                    ? 'border-[#0B3C44] bg-[#0B3C44] text-[#F7F3EC]'
-                    : 'border-[#1A1A18]/15 bg-[#FAF6EE]/80 text-[#1A1A18]/75 hover:border-[#9E5A28] hover:text-[#1A1A18]'
+                    ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
+                    : 'border-[#8A8074]/40 bg-[#9EA3A6]/20 text-[#4A3C35]/82 hover:border-[#8294A4] hover:bg-[#8294A4]/24 hover:text-[#4A3C35]'
                 }`}
               >
                 {item.name.replace(/^(Vivienda |Residence )/, '')}
@@ -214,7 +213,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                       ? { duration: 0.56, ease: EASES.gtaDiveBezier }
                       : { type: 'spring', stiffness: 320, damping: 32 }
                   }
-                  className={`absolute inset-0 overflow-hidden border border-[#1A1A18]/12 bg-[#0B3C44] shadow-[0_32px_80px_rgba(11,60,68,0.22)] ${
+                  className={`absolute inset-0 overflow-hidden border border-[#8A8074]/35 bg-[#4A3C35] shadow-[0_32px_80px_rgba(74,60,53,0.28)] ${
                     isFront ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
@@ -246,7 +245,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                     />
                   </motion.div>
 
-                  {/* Coastal Editorial Scrim */}
+                  {/* SW Dark Cove Editorial Scrim */}
                   <motion.div
                     aria-hidden="true"
                     animate={{ opacity: isTargetZooming ? 0 : 1 }}
@@ -254,7 +253,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                     className="pointer-events-none absolute inset-0"
                     style={{
                       background:
-                        'linear-gradient(180deg, rgba(11,60,68,0.34) 0%, rgba(11,60,68,0.08) 38%, rgba(11,60,68,0.68) 74%, rgba(11,60,68,0.92) 100%)',
+                        'linear-gradient(180deg, rgba(74,60,53,0.36) 0%, rgba(74,60,53,0.10) 38%, rgba(74,60,53,0.72) 74%, rgba(74,60,53,0.94) 100%)',
                     }}
                   />
 
@@ -265,27 +264,27 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                       scale: isTargetZooming ? 1.12 : 1,
                     }}
                     transition={{ duration: 0.28, ease: EASES.editorialBezier }}
-                    className="relative z-10 flex h-full flex-col justify-between p-6 text-[#F7F3EC] sm:p-10"
+                    className="relative z-10 flex h-full flex-col justify-between p-6 text-[#DBD6CC] sm:p-10"
                   >
                     {/* Card Top Metadata */}
                     <div className="flex items-start justify-between gap-4">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#F7F3EC]/25 bg-[#0B3C44]/55 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#9E5A28]" />
+                      <span className="inline-flex items-center gap-2 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/62 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#8294A4]" />
                         {residence.levels}
                       </span>
 
-                      <span className="font-[var(--font-editorial)] text-2xl font-light tracking-wider text-[#F7F3EC]/85 tabular-nums sm:text-3xl">
+                      <span className="font-[var(--font-editorial)] text-2xl font-light tracking-wider text-[#DBD6CC]/88 tabular-nums sm:text-3xl">
                         {residence.code}
                       </span>
                     </div>
 
-                    {/* Card Bottom Architectural Identity & Primary GTA Portal Trigger */}
+                    {/* Card Bottom Identity & Primary GTA Portal Trigger */}
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
                       <div className="lg:col-span-8">
-                        <h2 className="font-[var(--font-editorial)] text-[clamp(2.2rem,5vw,4.3rem)] font-light leading-[0.98] text-[#F7F3EC]">
+                        <h2 className="font-[var(--font-editorial)] text-[clamp(2.2rem,5vw,4.3rem)] font-light leading-[0.98] text-[#DBD6CC]">
                           {residence.name}
                         </h2>
-                        <p className="mt-2.5 max-w-xl text-sm font-light leading-relaxed text-[#F7F3EC]/88 sm:text-base">
+                        <p className="mt-2.5 max-w-xl text-sm font-light leading-relaxed text-[#DBD6CC]/90 sm:text-base">
                           {residence.tagline}
                         </p>
 
@@ -294,7 +293,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                           {residence.specs.map((spec) => (
                             <span
                               key={spec}
-                              className="border border-[#F7F3EC]/22 bg-[#0B3C44]/55 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#F7F3EC]/92 backdrop-blur-sm sm:text-[11px]"
+                              className="border border-[#DBD6CC]/25 bg-[#4A3C35]/60 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#DBD6CC]/92 backdrop-blur-sm sm:text-[11px]"
                             >
                               {spec}
                             </span>
@@ -307,7 +306,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                           type="button"
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={() => handleEnterResidence(residence)}
-                          className="group relative inline-flex items-center gap-3 rounded-full border border-[#F7F3EC]/40 bg-[#F7F3EC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#0B3C44] shadow-[0_14px_34px_rgba(0,0,0,0.28)] transition-all duration-300 hover:border-[#9E5A28] hover:bg-[#9E5A28] hover:text-[#F7F3EC] sm:px-7"
+                          className="group relative inline-flex items-center gap-3 rounded-full border border-[#DBD6CC]/45 bg-[#DBD6CC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.38)] transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:px-7"
                         >
                           <Expand
                             className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"
@@ -323,11 +322,11 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                   {isTargetZooming && (
                     <motion.div
                       initial={{ opacity: 0 }}
-                      animate={{ opacity: [0, 0.35, 0.92] }}
+                      animate={{ opacity: [0, 0.35, 0.94] }}
                       transition={{ duration: 0.56, ease: EASES.gtaDiveBezier }}
-                      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(247,243,236,0.3)_0%,rgba(8,43,49,0.96)_72%)]"
+                      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(219,214,204,0.28)_0%,rgba(74,60,53,0.96)_72%)]"
                     >
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#F7F3EC]">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#DBD6CC]">
                         {t.interiores.enteringLabel}
                       </span>
                     </motion.div>
@@ -345,8 +344,8 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
         transition={{ duration: 0.3 }}
         className="relative z-10 mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 pt-6"
       >
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#1A1A18]/60">
-          <MoveHorizontal className="h-4 w-4 text-[#9E5A28]" strokeWidth={1.5} />
+        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-[#4A3C35]/72">
+          <MoveHorizontal className="h-4 w-4 text-[#8294A4]" strokeWidth={1.5} />
           <span>{t.interiores.dragHint}</span>
         </div>
 
@@ -355,20 +354,20 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
           <button
             type="button"
             onClick={goPrev}
-            className="inline-flex items-center gap-2 rounded-full border border-[#1A1A18]/18 bg-[#FAF6EE] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A1A18] transition-all hover:border-[#0B3C44] hover:bg-[#0B3C44] hover:text-[#F7F3EC]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#8A8074]/40 bg-[#9EA3A6]/18 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A3C35] transition-all hover:border-[#4A3C35] hover:bg-[#4A3C35] hover:text-[#DBD6CC]"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>{t.interiores.prev}</span>
           </button>
 
-          <span className="min-w-[4rem] text-center text-xs font-semibold tracking-[0.18em] text-[#0B3C44] tabular-nums">
+          <span className="min-w-[4rem] text-center text-xs font-semibold tracking-[0.18em] text-[#4A3C35] tabular-nums">
             {activeResidence.code}
           </span>
 
           <button
             type="button"
             onClick={goNext}
-            className="inline-flex items-center gap-2 rounded-full border border-[#1A1A18]/18 bg-[#FAF6EE] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A1A18] transition-all hover:border-[#0B3C44] hover:bg-[#0B3C44] hover:text-[#F7F3EC]"
+            className="inline-flex items-center gap-2 rounded-full border border-[#8A8074]/40 bg-[#9EA3A6]/18 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4A3C35] transition-all hover:border-[#4A3C35] hover:bg-[#4A3C35] hover:text-[#DBD6CC]"
           >
             <span>{t.interiores.next}</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -376,7 +375,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
         </div>
       </motion.div>
 
-      {/* Fullscreen Immersive Interior Gallery & Zoomable Floorplan Modal */}
+      {/* Fullscreen Immersive Interior Gallery & Blurred Floorplan Modal */}
       <InteriorImmersiveModal
         residence={openResidence}
         onClose={() => setOpenResidenceId(null)}

@@ -34,7 +34,6 @@ export function Preloader({ onComplete }: PreloaderProps) {
       onComplete();
     };
 
-    // Fail-safe so the preloader can never trap the viewport
     const safetyTimeout = window.setTimeout(finish, reducedMotion ? 700 : 2900);
 
     const ctx = gsap.context(() => {
@@ -90,7 +89,6 @@ export function Preloader({ onComplete }: PreloaderProps) {
           { opacity: 1, y: 0, duration: 0.52, ease: EASES.Out },
           0.42
         )
-        // Dreamlike coastal mist & wave curtain dissolution into Hero
         .to(
           [logoWrapRef.current, lineRef.current, subtitleRef.current],
           {
@@ -149,7 +147,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     <div
       ref={rootRef}
       aria-label="Cargando El Doral San Antero"
-      className="fixed inset-0 z-[100] grid place-items-center overflow-clip bg-[#0B3C44] will-change-transform"
+      className="fixed inset-0 z-[100] grid place-items-center overflow-clip bg-[#4A3C35] will-change-transform"
     >
       {/* Ambient Coastal Wave Footage */}
       {!reducedMotion && ASSETS.videos.preloader && (
@@ -160,24 +158,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
           loop
           playsInline
           preload="auto"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-screen"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-screen"
         />
       )}
 
-      {/* Marine-to-Sand Atmospheric Gradient */}
+      {/* Dark Cove & Daphne Atmospheric Gradient */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_48%,rgba(14,90,100,0.45)_0%,rgba(11,60,68,0.88)_65%,rgba(11,60,68,0.98)_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_75%_at_50%_48%,rgba(130,148,164,0.34)_0%,rgba(74,60,53,0.88)_65%,rgba(74,60,53,0.98)_100%)]"
       />
 
-      {/* Warm Coastal Sand Mist Aura — allows logo.webp (#FAF5EC background) to blend invisibly via multiply */}
+      {/* Draft of Mist Radial Aura — allows logo.webp to blend smoothly via multiply */}
       <div
         ref={mistRef}
         aria-hidden="true"
         className="pointer-events-none absolute h-[min(92vw,680px)] w-[min(92vw,680px)] rounded-full will-change-transform"
         style={{
           background:
-            'radial-gradient(circle, #FAF6EE 0%, #F7F3EC 36%, rgba(247,243,236,0.92) 50%, rgba(247,243,236,0.45) 64%, rgba(11,60,68,0) 76%)',
+            'radial-gradient(circle, #DBD6CC 0%, #DBD6CC 40%, rgba(219,214,204,0.92) 52%, rgba(219,214,204,0.42) 66%, rgba(74,60,53,0) 78%)',
         }}
       />
 
@@ -191,12 +189,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
       >
         <path
           d="M0,128 C280,210 520,40 820,124 C1090,198 1280,96 1440,132 L1440,240 L0,240 Z"
-          fill="#F7F3EC"
+          fill="#DBD6CC"
           fillOpacity="0.28"
         />
         <path
           d="M0,164 C340,94 640,224 980,148 C1200,100 1340,152 1440,170 L1440,240 L0,240 Z"
-          fill="#F7F3EC"
+          fill="#DBD6CC"
           fillOpacity="0.45"
         />
       </svg>
@@ -213,7 +211,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               className="mx-auto w-[clamp(13.5rem,36vw,21rem)] max-w-full object-contain mix-blend-multiply select-none"
             />
           ) : (
-            <span className="font-[var(--font-editorial)] text-4xl tracking-[0.08em] text-[#9E5A28]">
+            <span className="font-[var(--font-editorial)] text-4xl tracking-[0.08em] text-[#4A3C35]">
               EL DORAL
             </span>
           )}
@@ -221,12 +219,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
         <span
           ref={lineRef}
-          className="mt-4 block h-[1px] w-24 origin-center bg-[#9E5A28]/70 will-change-transform"
+          className="mt-4 block h-[1px] w-24 origin-center bg-[#8A8074]/85 will-change-transform"
         />
 
         <p
           ref={subtitleRef}
-          className="mt-3 text-[10px] font-medium uppercase tracking-[0.26em] text-[#0B3C44]/85 sm:text-[11px]"
+          className="mt-3 text-[10px] font-medium uppercase tracking-[0.26em] text-[#4A3C35]/90 sm:text-[11px]"
         >
           {t.brand.preloaderLine}
         </p>

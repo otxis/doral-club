@@ -1,13 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-sand: #F7F3EC;
-  --color-sand-warm: #EFE9DD;
-  --color-sand-pure: #FAF6EE;
-  --color-marine: #0B3C44;
-  --color-marine-mid: #0E5A64;
-  --color-copper: #9E5A28;
-  --color-charcoal: #1A1A18;
+  --color-mist: #DBD6CC;
+  --color-daphne: #8294A4;
+  --color-fog: #9EA3A6;
+  --color-clay: #8A8074;
+  --color-cove: #4A3C35;
 
   --font-editorial: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -27,8 +25,8 @@
 html {
   margin: 0;
   padding: 0;
-  background-color: #0B3C44;
-  scrollbar-color: rgba(11, 60, 68, 0.38) #F7F3EC;
+  background-color: #4A3C35;
+  scrollbar-color: rgba(74, 60, 53, 0.42) #DBD6CC;
   scrollbar-width: thin;
 }
 
@@ -58,8 +56,8 @@ html.lenis body {
 body {
   margin: 0;
   padding: 0;
-  background-color: #F7F3EC;
-  color: #1A1A18;
+  background-color: #DBD6CC;
+  color: #4A3C35;
   font-family: var(--font-sans);
   font-weight: 400;
   line-height: 1.65;
@@ -70,12 +68,12 @@ body {
 }
 
 ::selection {
-  background-color: #0B3C44;
-  color: #F7F3EC;
+  background-color: #4A3C35;
+  color: #DBD6CC;
 }
 
 :focus-visible {
-  outline: 2px solid #9E5A28;
+  outline: 2px solid #8294A4;
   outline-offset: 3px;
 }
 
@@ -85,18 +83,18 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F7F3EC;
+  background: #DBD6CC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(11, 60, 68, 0.34);
+  background: rgba(74, 60, 53, 0.36);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(158, 90, 40, 0.56);
+  background: rgba(130, 148, 164, 0.72);
 }
 
-/* Editorial Line-Mask Reveal helper (inspired by ref-ferrat) */
+/* Editorial Line-Mask Reveal helper */
 .split-line {
   display: block;
   overflow: clip;
@@ -109,7 +107,7 @@ body {
   will-change: transform, opacity;
 }
 
-/* Subtle Palm Breeze Shadow on Arena surfaces */
+/* Subtle Palm Breeze Shadow on Draft of Mist surfaces */
 .palm-breeze-right {
   animation: doral-palm-right 18s ease-in-out infinite alternate;
   will-change: transform;

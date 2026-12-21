@@ -69,7 +69,7 @@ export function AerialManifestoSection() {
     <section
       data-chapter-index="1"
       data-telemetry="dark"
-      className="relative overflow-x-clip bg-[#F7F3EC] text-[#1A1A18]"
+      className="relative overflow-x-clip bg-[#DBD6CC] text-[#4A3C35]"
     >
       {/* Editorial Architectural Manifesto */}
       <div className="relative overflow-clip px-6 pb-16 pt-24 sm:px-10 sm:pb-24 sm:pt-32 lg:pl-24 lg:pr-14">
@@ -78,20 +78,20 @@ export function AerialManifestoSection() {
         <div className="relative z-10 mx-auto max-w-6xl">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#9E5A28]">
+              <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8A8074]">
                 {t.vista.manifesto.eyebrow}
               </p>
               <MaskLines
                 as="h2"
                 lines={t.vista.manifesto.lines}
-                className="font-[var(--font-editorial)] text-[clamp(2.35rem,5vw,4.5rem)] font-light leading-[1.04] tracking-[-0.02em] text-[#1A1A18]"
-                lineClassName="nth-[2]:italic nth-[2]:text-[#0B3C44]"
+                className="font-[var(--font-editorial)] text-[clamp(2.35rem,5vw,4.5rem)] font-light leading-[1.04] tracking-[-0.02em] text-[#4A3C35]"
+                lineClassName="nth-[2]:italic nth-[2]:text-[#8A8074]"
               />
             </div>
 
             <div className="lg:col-span-4 lg:pb-2">
-              <span className="mb-4 block h-[1px] w-12 bg-[#9E5A28]/70" />
-              <p className="text-sm leading-[1.8] text-[#1A1A18]/78 sm:text-[15px]">
+              <span className="mb-4 block h-[1px] w-12 bg-[#8A8074]" />
+              <p className="text-sm leading-[1.8] text-[#4A3C35]/84 sm:text-[15px]">
                 {t.vista.manifesto.body}
               </p>
             </div>
@@ -102,17 +102,17 @@ export function AerialManifestoSection() {
       {/* Pinned Clip-Path Architectural Expansion — Aérea 3D Conjunto */}
       <div
         ref={stageRef}
-        className="relative h-[100dvh] min-h-[580px] w-full overflow-clip bg-gradient-to-b from-[#F7F3EC] via-[#EFE9DD] to-[#0B3C44]/15"
+        className="relative h-[100dvh] min-h-[580px] w-full overflow-clip bg-gradient-to-b from-[#DBD6CC] via-[#9EA3A6]/30 to-[#4A3C35]/20"
       >
         <div
           ref={headRef}
           className="relative z-10 px-6 pb-8 pt-20 text-center sm:pt-22 will-change-transform"
         >
-          <div className="mx-auto inline-block rounded-sm bg-[#F7F3EC]/88 px-6 py-3 backdrop-blur-md">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#9E5A28] sm:text-[11px]">
+          <div className="mx-auto inline-block rounded-sm border border-[#8A8074]/25 bg-[#DBD6CC]/92 px-6 py-3 backdrop-blur-md">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8A8074] sm:text-[11px]">
               {t.vista.manifesto.aerialEyebrow}
             </p>
-            <h3 className="mt-1.5 font-[var(--font-editorial)] text-[clamp(1.75rem,3.3vw,2.75rem)] font-normal leading-tight text-[#0B3C44]">
+            <h3 className="mt-1.5 font-[var(--font-editorial)] text-[clamp(1.75rem,3.3vw,2.75rem)] font-normal leading-tight text-[#4A3C35]">
               {t.vista.manifesto.aerialTitle}
             </h3>
           </div>
@@ -136,21 +136,25 @@ export function AerialManifestoSection() {
           </div>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B3C44]/60 via-transparent to-[#0B3C44]/15"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(74,60,53,0.18) 0%, rgba(74,60,53,0) 46%, rgba(74,60,53,0.62) 100%)',
+            }}
           />
         </div>
 
         {/* Floating Editorial Glass Caption */}
         <div
           ref={captionRef}
-          className={`absolute bottom-6 right-5 z-20 max-w-md border border-[#1A1A18]/12 bg-[#F7F3EC]/88 p-5 text-left backdrop-blur-xl sm:bottom-10 sm:right-12 sm:p-6 ${
+          className={`absolute bottom-6 right-5 z-20 max-w-md border border-[#8A8074]/35 bg-[#DBD6CC]/92 p-5 text-left backdrop-blur-xl sm:bottom-10 sm:right-12 sm:p-6 ${
             reducedMotion ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9E5A28]">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A8074]">
             {t.vista.manifesto.aerialEyebrow}
           </p>
-          <p className="mt-2 text-xs leading-relaxed text-[#1A1A18]/85 sm:text-sm">
+          <p className="mt-2 text-xs leading-relaxed text-[#4A3C35]/88 sm:text-sm">
             {t.vista.manifesto.aerialCaption}
           </p>
         </div>

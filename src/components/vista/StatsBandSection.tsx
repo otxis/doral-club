@@ -74,20 +74,20 @@ export function StatsBandSection() {
       ref={sectionRef}
       data-chapter-index="2"
       data-telemetry="light"
-      className="relative overflow-clip bg-[#0B3C44] px-6 py-20 text-[#F7F3EC] sm:px-10 sm:py-28 lg:pl-24 lg:pr-14"
+      className="relative overflow-clip bg-[#4A3C35] px-6 py-20 text-[#DBD6CC] sm:px-10 sm:py-28 lg:pl-24 lg:pr-14"
     >
-      {/* Subtle Marine Ambient Glow */}
+      {/* Subtle SW Daphne Ambient Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_75%_at_75%_25%,rgba(14,90,100,0.48)_0%,rgba(11,60,68,0)_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_75%_at_75%_25%,rgba(130,148,164,0.22)_0%,rgba(74,60,53,0)_70%)]"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="mb-12 flex items-center justify-between gap-4 border-b border-[#F7F3EC]/15 pb-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9E5A28]">
+        <div className="mb-12 flex items-center justify-between gap-4 border-b border-[#9EA3A6]/24 pb-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8294A4]">
             {t.vista.stats.eyebrow}
           </p>
-          <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[#F7F3EC]/55 sm:inline">
+          <span className="hidden text-[11px] uppercase tracking-[0.22em] text-[#9EA3A6] sm:inline">
             {t.brand.region}
           </span>
         </div>
@@ -97,22 +97,22 @@ export function StatsBandSection() {
             <div
               key={stat.label}
               data-stat-card
-              className="group relative flex flex-col border-l border-[#F7F3EC]/15 pl-6 transition-colors duration-300 hover:border-[#9E5A28]/70"
+              className="group relative flex flex-col border-l border-[#9EA3A6]/26 pl-6 transition-colors duration-300 hover:border-[#8294A4]"
             >
-              <span className="mb-3 text-[10px] font-semibold tracking-[0.2em] text-[#9E5A28] tabular-nums">
+              <span className="mb-3 text-[10px] font-semibold tracking-[0.2em] text-[#8294A4] tabular-nums">
                 {String(idx + 1).padStart(2, '0')}
               </span>
               <span
                 data-stat-target={stat.value}
                 data-stat-suffix={stat.suffix}
-                className="font-[var(--font-editorial)] text-[clamp(3.1rem,5.2vw,4.5rem)] font-light leading-none tracking-[-0.02em] text-[#F7F3EC] tabular-nums"
+                className="font-[var(--font-editorial)] text-[clamp(3.1rem,5.2vw,4.5rem)] font-light leading-none tracking-[-0.02em] text-[#DBD6CC] tabular-nums"
               >
                 {reducedMotion ? `${stat.value}${stat.suffix}` : `0${stat.suffix}`}
               </span>
-              <h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#F7F3EC]">
+              <h3 className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#DBD6CC]">
                 {stat.label}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#F7F3EC]/65">
+              <p className="mt-2 text-xs leading-relaxed text-[#DBD6CC]/72">
                 {stat.detail}
               </p>
             </div>

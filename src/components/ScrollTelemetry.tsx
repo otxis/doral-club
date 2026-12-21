@@ -79,8 +79,8 @@ export function ScrollTelemetry({ scopeRef }: ScrollTelemetryProps) {
       aria-hidden="true"
       className={`pointer-events-none fixed left-3.5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 transition-colors duration-300 lg:left-6 lg:flex ${
         isLightInk
-          ? 'text-[#F7F3EC] drop-shadow-[0_1px_12px_rgba(11,60,68,0.85)]'
-          : 'text-[#1A1A18] drop-shadow-[0_1px_10px_rgba(247,243,236,0.92)]'
+          ? 'text-[#DBD6CC] drop-shadow-[0_1px_12px_rgba(74,60,53,0.88)]'
+          : 'text-[#4A3C35] drop-shadow-[0_1px_10px_rgba(219,214,204,0.92)]'
       }`}
     >
       <div className="flex items-baseline gap-0.5 text-[10px] font-semibold tracking-[0.12em] tabular-nums">
@@ -91,13 +91,13 @@ export function ScrollTelemetry({ scopeRef }: ScrollTelemetryProps) {
 
       <div
         className={`relative h-28 w-[1px] overflow-hidden transition-colors duration-300 ${
-          isLightInk ? 'bg-[#F7F3EC]/25' : 'bg-[#1A1A18]/18'
+          isLightInk ? 'bg-[#DBD6CC]/25' : 'bg-[#4A3C35]/20'
         }`}
       >
         <span
           ref={fillRef}
           className={`block h-full w-full origin-top scale-y-0 will-change-transform transition-colors duration-300 ${
-            isLightInk ? 'bg-[#9E5A28]' : 'bg-[#0B3C44]'
+            isLightInk ? 'bg-[#8294A4]' : 'bg-[#4A3C35]'
           }`}
         />
       </div>

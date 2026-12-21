@@ -23,7 +23,7 @@ export interface TranslationSchema {
   };
   telemetry: {
     scroll: string;
-    chapters: [string, string, string, string, string, string];
+    chapters: [string, string, string, string, string, string, string];
   };
   vista: {
     hero: {
@@ -50,6 +50,21 @@ export interface TranslationSchema {
         detail: string;
       }>;
     };
+    commercial: {
+      eyebrow: string;
+      titleLines: [string, string];
+      lead: string;
+      corridorTag: string;
+      captionEyebrow: string;
+      captionTitle: string;
+      captionBody: string;
+      features: Array<{
+        id: 'station' | 'retail' | 'parking' | 'route90';
+        index: string;
+        title: string;
+        detail: string;
+      }>;
+    };
     masterplan: {
       eyebrow: string;
       titleLines: [string, string];
@@ -71,7 +86,7 @@ export interface TranslationSchema {
       distanceBadge: string;
       ringsLabel: string;
       routes: Array<{
-        id: 'san-antero' | 'playa-blanca' | 'covenas';
+        id: 'san-antero' | 'playa-bolivar' | 'playa-blanca' | 'covenas';
         name: string;
         metric: string;
         subtitle: string;
@@ -110,8 +125,6 @@ export interface TranslationSchema {
           eyebrow: string;
           title: string;
           body: string;
-          serviceTitle: string;
-          serviceBody: string;
         };
       };
       openAirTitle: string;
@@ -219,19 +232,28 @@ export interface TranslationSchema {
         title: string;
         primary: string;
         secondary: string;
-        placeholder: string;
+        note: string;
       };
       hours: {
         index: string;
         title: string;
         rows: Array<{ label: string; value: string }>;
-        placeholder: string;
+        note: string;
       };
       lines: {
         index: string;
         title: string;
-        rows: Array<{ label: string; value: string }>;
-        placeholder: string;
+        advisorRole: string;
+        advisorName: string;
+        phoneLabel: string;
+        phoneDisplay: string;
+        phoneHref: string;
+        whatsappHref: string;
+        whatsappCta: string;
+        emailLabel: string;
+        emailDisplay: string;
+        emailHref: string;
+        note: string;
       };
       dossier: {
         index: string;
@@ -266,7 +288,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     telemetry: {
       scroll: 'Explorar',
-      chapters: ['Portada', 'Conjunto', 'Cifras', 'Masterplan', 'Ubicación', 'Amenidades'],
+      chapters: ['Portada', 'Conjunto', 'Cifras', 'Comercial', 'Masterplan', 'Ubicación', 'Amenidades'],
     },
     vista: {
       hero: {
@@ -314,6 +336,41 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             suffix: ' min',
             label: 'a Playa Blanca / Bolívar',
             detail: 'Acceso directo por corredor costero',
+          },
+        ],
+      },
+      commercial: {
+        eyebrow: 'Frente Comercial & Valorización',
+        titleLines: ['Área Comercial y', 'Estación de Servicio'],
+        lead: 'Un nodo de conveniencia y alta visibilidad sobre el corredor vial principal que potencia la valorización patrimonial del proyecto y resuelve el abastecimiento diario de residentes, visitantes y viajeros hacia el Golfo de Morrosquillo.',
+        corridorTag: 'Frente directo sobre la Ruta Nacional 90',
+        captionEyebrow: 'Motor de Valorización',
+        captionTitle: 'Servicio inmediato sin salir del entorno',
+        captionBody: 'Integrado estratégicamente en el borde vial independiente de la zona residencial privada, preservando la calma interior del club mientras aporta flujo, plusvalía y comodidad cotidiana.',
+        features: [
+          {
+            id: 'station',
+            index: '01',
+            title: 'Estación de Servicio',
+            detail: 'Infraestructura moderna de abastecimiento y atención continua en el frente principal.',
+          },
+          {
+            id: 'retail',
+            index: '02',
+            title: 'Locales Comerciales Arquitectónicos',
+            detail: 'Pabellón de comercio, cafés y servicios de conveniencia con lenguaje contemporáneo.',
+          },
+          {
+            id: 'parking',
+            index: '03',
+            title: 'Parqueaderos Integrados',
+            detail: 'Bahías amplias de acceso ágil, circulación cómoda y zonas arboladas de espera.',
+          },
+          {
+            id: 'route90',
+            index: '04',
+            title: 'Acceso Directo sobre la Ruta 90',
+            detail: 'Conexión inmediata con el corredor San Antero — Coveñas de alto dinamismo turístico.',
           },
         ],
       },
@@ -390,45 +447,52 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             highlight: 'Reserva patrimonial del proyecto',
           },
           estacion: {
-            title: 'Estación de Servicio & Servicios',
+            title: 'Estación de Servicio & Área Comercial',
             categoryLabel: 'Comercio de Entrada',
-            description: 'Complejo de conveniencia sobre la vía principal con estación de servicio y locales arquitectónicos integrados.',
-            highlight: 'Conveniencia sobre corredor vial',
+            description: 'Complejo de conveniencia sobre la Ruta 90 con estación de servicio, parqueaderos integrados y locales arquitectónicos.',
+            highlight: 'Frente directo sobre la Ruta 90',
           },
         },
       },
       location: {
         eyebrow: 'Ubicación & Conectividad Costera',
         titleLines: ['Conectado al mar,', 'resguardado en el campo'],
-        lead: 'Ubicado estratégicamente sobre el corredor vial San Antero — Coveñas, a solo 2,5 km del parque principal de San Antero y rodeado de los principales destinos de playa del Golfo de Morrosquillo.',
+        lead: 'Ubicado sobre el corredor vial San Antero — Coveñas (Ruta 90), a 2,5 km del parque de San Antero, con conexión directa hacia Punta Bolívar al norte, Playa Blanca al noroeste y Coveñas al noreste.',
         originLabel: 'El Doral San Antero',
-        distanceBadge: '2,5 km del parque de San Antero',
+        distanceBadge: '2,5 km del parque de San Antero · Ruta 90',
         ringsLabel: 'Radios de conectividad vial: 5, 10 y 15 minutos',
         routes: [
           {
             id: 'san-antero',
             name: 'Parque de San Antero',
             metric: '2,5 km',
-            subtitle: 'Centro urbano y servicios',
-            detail: 'A menos de 5 minutos por vía principal asfaltada.',
+            subtitle: 'Suroeste · Centro urbano',
+            detail: 'A menos de 5 minutos por la Ruta 90 hacia servicios urbanos.',
+          },
+          {
+            id: 'playa-bolivar',
+            name: 'Playa Bolívar / Punta Bolívar',
+            metric: 'Norte',
+            subtitle: 'Punta norte costera · ~10 min',
+            detail: 'Ruta directa al norte hacia la punta peninsular y el mar abierto.',
           },
           {
             id: 'playa-blanca',
-            name: 'Playa Blanca / Bolívar',
+            name: 'Playa Blanca',
             metric: '10 min',
-            subtitle: 'Costa Caribe y playas serenas',
-            detail: 'Acceso directo hacia la bahía y el corredor turístico costero.',
+            subtitle: 'Noroeste · Bahía serena',
+            detail: 'Acceso ágil hacia la franja costera noroeste de aguas tranquilas.',
           },
           {
             id: 'covenas',
             name: 'Coveñas',
             metric: '15 min',
-            subtitle: 'Destino náutico y gastronómico',
-            detail: 'Conexión continua por la Troncal del Caribe.',
+            subtitle: 'Noreste · Destino náutico',
+            detail: 'Conexión continua por el corredor vial hacia la zona turística.',
           },
         ],
-        serviceNoteTitle: 'Servicios de Conveniencia en el Acceso',
-        serviceNoteBody: 'Estación de servicio y locales comerciales propios sobre el corredor principal, resolviendo el día a día sin salir del entorno inmediato.',
+        serviceNoteTitle: 'Frente Vial sobre Ruta 90',
+        serviceNoteBody: 'Conectividad privilegiada entre el centro de San Antero y toda la franja de playas del Golfo de Morrosquillo.',
       },
       amenities: {
         eyebrow: 'Vida de Club & Paisaje',
@@ -439,7 +503,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             index: '01',
             eyebrow: 'Agua & Sombra',
             title: 'Piscina Principal y Bohío',
-            body: 'Un gran espejo de agua turquesa enmarcado por asoleadoras en madera, palmas reales y un bohío de palma tejida donde la brisa circula libremente durante todo el día.',
+            body: 'Un gran espejo de agua enmarcado por asoleadoras en madera, palmas reales y un bohío de palma tejida donde la brisa circula libremente durante todo el día.',
             secondaryCaption: 'Perspectiva del solárium, espejos de agua y zonas de descanso.',
           },
           salon: {
@@ -460,8 +524,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Llegada & Respaldo',
             title: 'Portería Monumental',
             body: 'El umbral del conjunto recibe con muros de piedra rústica, cubierta flotante en madera y control de acceso permanente para la tranquilidad de residentes e invitados.',
-            serviceTitle: 'Estación de Servicio & Conveniencia',
-            serviceBody: 'Infraestructura comercial complementaria en el frente vial del desarrollo.',
           },
         },
         openAirEyebrow: 'Amenidades Complementarias al Aire Libre',
@@ -629,7 +691,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             },
             comedorSala: {
               title: 'Comedor y Sala',
-              caption: 'Ambiente social cálido con paleta de arenas, maderas claras y textiles naturales.',
+              caption: 'Ambiente social cálido con paleta neutra, maderas claras y textiles naturales.',
             },
             cocinaComedor: {
               title: 'Cocina y Comedor',
@@ -644,44 +706,49 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       },
     },
     contacto: {
-      eyebrow: 'Atención Privada & Presentación Ejecutiva',
+      eyebrow: 'Atención Directa & Sala de Ventas',
       titleLines: ['Conversaciones sin prisa,', 'información clara'],
-      lead: 'Nuestro equipo prepara la atención personalizada para inversionistas y familias interesadas en El Doral San Antero. A continuación encontrará la estructura oficial de contacto y documentación.',
+      lead: 'Comuníquese directamente con nuestra Dirección Comercial para coordinar visitas al proyecto, conocer disponibilidad por etapas y recibir asesoría personalizada sobre El Doral San Antero.',
       blocks: {
         location: {
           index: '01',
           title: 'Ubicación del Proyecto',
-          primary: 'Corredor Vial San Antero — Coveñas, Córdoba, Colombia.',
-          secondary: 'A 2,5 km del Parque Principal de San Antero y a 10 minutos de Playa Blanca / Bolívar.',
-          placeholder: 'Georreferencia exacta y punto de sala de ventas en sitio por confirmar.',
+          primary: 'Corredor Vial San Antero — Coveñas (Ruta 90), Córdoba, Colombia.',
+          secondary: 'A 2,5 km del Parque Principal de San Antero y a 10 minutos de Playa Blanca y Punta Bolívar.',
+          note: 'Recorridos guiados presenciales y asesoría en sitio con agenda directa.',
         },
         hours: {
           index: '02',
           title: 'Horarios de Sala de Ventas',
           rows: [
-            { label: 'Lunes a Viernes', value: 'Horario por definir · Atención previa cita' },
-            { label: 'Sábados, Domingos y Festivos', value: 'Visitas guiadas en sitio · Por confirmar' },
+            { label: 'Lunes a viernes', value: '8:00 a.m. – 4:00 p.m.' },
+            { label: 'Sábados', value: '9:00 a.m. – 1:00 p.m.' },
           ],
-          placeholder: 'Agenda de visitas presenciales y recorridos virtuales disponible próximamente.',
+          note: 'Domingos y festivos: atención personalizada mediante cita previa.',
         },
         lines: {
           index: '03',
-          title: 'Líneas de Atención',
-          rows: [
-            { label: 'Dirección Comercial', value: 'Línea telefónica en asignación oficial' },
-            { label: 'WhatsApp Concierge', value: 'Canal directo en habilitación' },
-            { label: 'Correo Institucional', value: 'Dirección comercial por confirmar' },
-          ],
-          placeholder: 'Canales directos definitivos serán publicados para el lanzamiento oficial.',
+          title: 'Dirección Comercial',
+          advisorRole: 'Contacto Directo · Dirección Comercial',
+          advisorName: 'Gina Bustillo',
+          phoneLabel: 'Teléfono / WhatsApp',
+          phoneDisplay: '316 403 3242',
+          phoneHref: 'tel:+573164033242',
+          whatsappHref: 'https://wa.me/573164033242',
+          whatsappCta: 'Escribir por WhatsApp',
+          emailLabel: 'Correo electrónico',
+          emailDisplay: 'arq.ginabustillo@gmail.com',
+          emailHref: 'mailto:arq.ginabustillo@gmail.com',
+          note: 'Respuesta directa para inversionistas, familias y aliados comerciales.',
         },
         dossier: {
           index: '04',
           title: 'Dossier Ejecutivo PDF',
-          description: 'Brochure arquitectónico completo con memoria del masterplan, especificaciones técnicas de tipologías Tipo A, Tipo A2 y Tipo B, y anexos comerciales.',
+          description: 'Brochure arquitectónico completo con memoria del masterplan, área comercial, especificaciones técnicas de tipologías Tipo A, Tipo A2 y Tipo B, y anexos del proyecto.',
           downloadReadyCta: 'Descargar Dossier PDF',
           preparingCta: 'Dossier PDF en preparación',
-          preparingNote: 'Espacio vinculado automáticamente a public/assets/docs/ · Disponible próximamente.',
-          preparingToast: 'El archivo PDF definitivo aún se encuentra en edición. Al cargarlo en public/assets/docs/, la descarga se activará automáticamente.',
+          preparingNote: 'Vinculado automáticamente a public/assets/docs/.',
+          preparingToast: 'Al cargar el archivo PDF en public/assets/docs/, la descarga directa se activará automáticamente.',
         },
       },
       colophon: {
@@ -705,7 +772,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     telemetry: {
       scroll: 'Explore',
-      chapters: ['Cover', 'Master Aerial', 'Figures', 'Masterplan', 'Location', 'Amenities'],
+      chapters: ['Cover', 'Master Aerial', 'Figures', 'Commercial', 'Masterplan', 'Location', 'Amenities'],
     },
     vista: {
       hero: {
@@ -756,6 +823,41 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           },
         ],
       },
+      commercial: {
+        eyebrow: 'Commercial Frontage & Appreciation',
+        titleLines: ['Commercial Plaza &', 'Service Station'],
+        lead: 'A high-visibility convenience hub directly fronting the main arterial highway that strengthens long-term property appreciation while serving residents, guests, and coastal travelers heading to the Gulf of Morrosquillo.',
+        corridorTag: 'Direct Frontage along National Route 90',
+        captionEyebrow: 'Appreciation Catalyst',
+        captionTitle: 'Everyday service without leaving the estate',
+        captionBody: 'Strategically positioned along the independent highway frontage to preserve private residential tranquility inside the club while driving daily convenience and patrimonial value.',
+        features: [
+          {
+            id: 'station',
+            index: '01',
+            title: 'Service Station',
+            detail: 'Modern refueling infrastructure and continuous roadside assistance on the main frontage.',
+          },
+          {
+            id: 'retail',
+            index: '02',
+            title: 'Architectural Retail Spaces',
+            detail: 'Contemporary promenade for cafés, dining, and curated convenience storefronts.',
+          },
+          {
+            id: 'parking',
+            index: '03',
+            title: 'Integrated Parking Bays',
+            detail: 'Generous, easily accessible parking courts framed by shaded coastal landscaping.',
+          },
+          {
+            id: 'route90',
+            index: '04',
+            title: 'Direct Access on Route 90',
+            detail: 'Immediate entry off the high-growth San Antero — Coveñas coastal corridor.',
+          },
+        ],
+      },
       masterplan: {
         eyebrow: 'Interactive Masterplan',
         titleLines: ['Every zone plotted', 'with bioclimatic intent'],
@@ -783,7 +885,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           piscina: {
             title: 'Pool & Bohío',
             categoryLabel: 'Social Club',
-            description: 'Central turquoise swimming pool with timber loungers, umbrellas, and a grand thatched bohío for gatherings.',
+            description: 'Central swimming pool with timber loungers, umbrellas, and a grand thatched bohío for gatherings.',
             highlight: 'Social centerpiece of the club',
           },
           parque: {
@@ -829,45 +931,52 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             highlight: 'Long-term estate reserve',
           },
           estacion: {
-            title: 'Service Station & Retail',
+            title: 'Service Station & Commercial Plaza',
             categoryLabel: 'Frontage Services',
-            description: 'Integrated highway-frontage convenience station and architectural retail promenade.',
-            highlight: 'Everyday convenience at entry',
+            description: 'Integrated Route 90 convenience station with architectural retail spaces and generous parking.',
+            highlight: 'Direct Route 90 frontage',
           },
         },
       },
       location: {
         eyebrow: 'Location & Coastal Connectivity',
         titleLines: ['Minutes from the shore,', 'sheltered in nature'],
-        lead: 'Positioned along the San Antero — Coveñas coastal corridor, just 2.5 km from San Antero’s main square and surrounded by the premier beaches of the Gulf of Morrosquillo.',
+        lead: 'Positioned on the San Antero — Coveñas corridor (Route 90), 2.5 km from San Antero’s main square, connecting directly north to Punta Bolívar, northwest to Playa Blanca, and northeast to Coveñas.',
         originLabel: 'El Doral San Antero',
-        distanceBadge: '2.5 km from San Antero Main Park',
+        distanceBadge: '2.5 km from San Antero Main Park · Route 90',
         ringsLabel: 'Driving radius rings: 5, 10, and 15 minutes',
         routes: [
           {
             id: 'san-antero',
             name: 'San Antero Main Park',
             metric: '2.5 km',
-            subtitle: 'Town center & essentials',
-            detail: 'Under 5 minutes along the main paved coastal corridor.',
+            subtitle: 'Southwest · Town center',
+            detail: 'Under 5 minutes along Route 90 to municipal essentials.',
+          },
+          {
+            id: 'playa-bolivar',
+            name: 'Playa Bolívar / Punta Bolívar',
+            metric: 'North',
+            subtitle: 'Northern peninsula tip · ~10 min',
+            detail: 'Direct northbound drive to the coastal headland and open sea.',
           },
           {
             id: 'playa-blanca',
-            name: 'Playa Blanca / Bolívar',
+            name: 'Playa Blanca',
             metric: '10 min',
-            subtitle: 'Calm Caribbean coastline',
-            detail: 'Direct link toward the bay and coastal beaches.',
+            subtitle: 'Northwest · Calm bay',
+            detail: 'Quick link to the serene northwestern bay shoreline.',
           },
           {
             id: 'covenas',
             name: 'Coveñas',
             metric: '15 min',
-            subtitle: 'Nautical & dining hub',
-            detail: 'Seamless drive east along the Caribbean highway.',
+            subtitle: 'Northeast · Nautical hub',
+            detail: 'Seamless drive northeast along the coastal highway.',
           },
         ],
-        serviceNoteTitle: 'Frontage Service Convenience',
-        serviceNoteBody: 'An integrated service station and commercial strip at the main corridor handle daily needs effortlessly.',
+        serviceNoteTitle: 'Direct Route 90 Frontage',
+        serviceNoteBody: 'Strategic connectivity linking San Antero with the premier beaches of the Gulf of Morrosquillo.',
       },
       amenities: {
         eyebrow: 'Club Life & Landscape',
@@ -878,7 +987,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             index: '01',
             eyebrow: 'Water & Shade',
             title: 'Main Pool & Thatched Bohío',
-            body: 'A generous turquoise water court framed by timber daybeds, royal palms, and a grand woven-palm bohío engineered for natural coastal airflow.',
+            body: 'A generous water court framed by timber daybeds, royal palms, and a grand woven-palm bohío engineered for natural coastal airflow.',
             secondaryCaption: 'Sun deck perspective, water reflections, and shaded lounge areas.',
           },
           salon: {
@@ -899,8 +1008,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Arrival & Peace of Mind',
             title: 'Monumental Gatehouse',
             body: 'Textured natural stone walls, floating timber canopy, and round-the-clock access control frame every arrival into the club.',
-            serviceTitle: 'Service Station & Retail Promenade',
-            serviceBody: 'Complementary commercial convenience located cleanly on the outer highway frontage.',
           },
         },
         openAirEyebrow: 'Open-Air Complementary Amenities',
@@ -1068,7 +1175,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             },
             comedorSala: {
               title: 'Living & Dining Salon',
-              caption: 'Warm coastal palette of limestone tones, light timber, and natural weaves.',
+              caption: 'Warm neutral palette of limestone tones, light timber, and natural weaves.',
             },
             cocinaComedor: {
               title: 'Kitchen & Dining',
@@ -1083,44 +1190,49 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       },
     },
     contacto: {
-      eyebrow: 'Private Advisory & Executive Desk',
-      titleLines: ['Unhurried conversations,', 'transparent detail'],
-      lead: 'Our advisory desk is preparing personalized guidance for investors and families exploring El Doral San Antero. Below are the designated channels and official documentation slots.',
+      eyebrow: 'Direct Advisory & Sales Pavilion',
+      titleLines: ['Unhurried conversations,', 'clear guidance'],
+      lead: 'Connect directly with our Commercial Director to schedule an on-site visit, review phase availability, and receive personalized advisory on El Doral San Antero.',
       blocks: {
         location: {
           index: '01',
           title: 'Project Location',
-          primary: 'San Antero — Coveñas Coastal Corridor, Córdoba, Colombia.',
-          secondary: '2.5 km from San Antero Main Park and 10 minutes from Playa Blanca / Bolívar.',
-          placeholder: 'Exact GPS pin and on-site pavilion coordinates pending final confirmation.',
+          primary: 'San Antero — Coveñas Coastal Corridor (Route 90), Córdoba, Colombia.',
+          secondary: '2.5 km from San Antero Main Park and 10 minutes from Playa Blanca and Punta Bolívar.',
+          note: 'Guided on-site visits and private architectural walkthroughs available by appointment.',
         },
         hours: {
           index: '02',
           title: 'Sales Pavilion Hours',
           rows: [
-            { label: 'Monday to Friday', value: 'Schedule to be defined · Private appointments' },
-            { label: 'Weekends & Holidays', value: 'Guided on-site visits · To be confirmed' },
+            { label: 'Monday to Friday', value: '8:00 a.m. – 4:00 p.m.' },
+            { label: 'Saturdays', value: '9:00 a.m. – 1:00 p.m.' },
           ],
-          placeholder: 'In-person tours and private virtual walkthroughs opening soon.',
+          note: 'Sundays & holidays: private appointments coordinated directly.',
         },
         lines: {
           index: '03',
-          title: 'Advisory Lines',
-          rows: [
-            { label: 'Commercial Desk', value: 'Official phone line being assigned' },
-            { label: 'WhatsApp Concierge', value: 'Direct channel coming online' },
-            { label: 'Institutional Email', value: 'Official address pending confirmation' },
-          ],
-          placeholder: 'Final direct advisory lines will be published for official launch.',
+          title: 'Commercial Direction',
+          advisorRole: 'Direct Contact · Commercial Director',
+          advisorName: 'Gina Bustillo',
+          phoneLabel: 'Phone / WhatsApp',
+          phoneDisplay: '316 403 3242',
+          phoneHref: 'tel:+573164033242',
+          whatsappHref: 'https://wa.me/573164033242',
+          whatsappCta: 'Chat on WhatsApp',
+          emailLabel: 'Email',
+          emailDisplay: 'arq.ginabustillo@gmail.com',
+          emailHref: 'mailto:arq.ginabustillo@gmail.com',
+          note: 'Direct personalized guidance for investors, families, and commercial partners.',
         },
         dossier: {
           index: '04',
           title: 'Executive Dossier PDF',
-          description: 'Complete architectural brochure covering the masterplan vision, technical specifications for Type A, Type A2, and Type B residences, and investment annex.',
+          description: 'Complete architectural brochure covering the masterplan, commercial frontage, technical specifications for Type A, Type A2, and Type B residences, and project details.',
           downloadReadyCta: 'Download Executive Dossier (PDF)',
           preparingCta: 'Executive PDF in preparation',
-          preparingNote: 'Automatically linked to public/assets/docs/ · Coming soon.',
-          preparingToast: 'The final PDF dossier is currently being finalized. Once placed in public/assets/docs/, the direct download activates automatically.',
+          preparingNote: 'Automatically linked to public/assets/docs/.',
+          preparingToast: 'Once a PDF file is placed in public/assets/docs/, the direct download activates automatically.',
         },
       },
       colophon: {
