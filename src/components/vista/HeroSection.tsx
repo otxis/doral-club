@@ -1,0 +1,179 @@
+import { useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { ASSETS } from '../../lib/assets';
+import { gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { useLanguage } from '../../context/LanguageContext';
+import { MaskLines } from '../ui/MaskReveal';
+import { SmartImage } from '../ui/SmartImage';
+import type { AppView } from '../../i18n/translations';
+
+interface HeroSectionProps {
+  preloaderDone: boolean;
+  onNavigate: (view: AppView) => void;
+}
+
+export function HeroSection({ preloaderDone, onNavigate }: HeroSectionProps) {
+  const { t } = useLanguage();
+  const reducedMotion = usePrefersReducedMotion();
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const mediaLayerRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const cueRef = useRef<HTMLDivElement | null>(null);
+  const exitVeilRef = useRef<HTMLDivElement | null>(null);
+
+  const fallbackImg = ASSETS.piscinaPrimary ?? ASSETS.porteria;
+  const posterImg = ASSETS.porteria ?? ASSETS.piscinaPrimary ?? undefined;
+  const showVideo = Boolean(ASSETS.videos.hero) && !videoFailed && !reducedMotion;
+
+  useGSAP(
+    () => {
+      if (reducedMotion || !sectionRef.current) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: () => `+=${Math.round(window.innerHeight * 0.9)}`,
+          pin: true,
+          pinSpacing: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (mediaLayerRef.current) {
+        tl.fromTo(
+          mediaLayerRef.current,
+          { scale: 1 },
+          { scale: 1.12, ease: 'none', duration: 1 },
+          0
+        );
+      }
+      if (contentRef.current) {
+        tl.to(contentRef.current, { y: -34, opacity: 0, ease: 'none', duration: 0.55 }, 0.08);
+      }
+      if (cueRef.current) {
+        tl.to(cueRef.current, { y: 18, opacity: 0, ease: 'none', duration: 0.42 }, 0.04);
+      }
+      if (exitVeilRef.current) {
+        tl.fromTo(exitVeilRef.current, { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.52 }, 0.48);
+      }
+    },
+    { scope: sectionRef, dependencies: [reducedMotion] }
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      data-chapter-index="0"
+      data-telemetry="light"
+      className="relative h-[100dvh] min-h-[600px] w-full overflow-clip bg-[#0B3C44] text-[#F7F3EC]"
+    >
+      {/* Full-Bleed Ambient Media Layer */}
+      <div ref={mediaLayerRef} className="absolute inset-0 z-0 will-change-transform">
+        {showVideo ? (
+          <video
+            src={ASSETS.videos.hero ?? undefined}
+            poster={posterImg}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onError={() => setVideoFailed(true)}
+            className="h-full w-full object-cover object-center"
+          />
+        ) : (
+          <SmartImage
+            src={fallbackImg}
+            alt={t.brand.name}
+            priority
+            darkFallback
+            className={`h-full w-full object-cover object-center ${
+              reducedMotion ? '' : 'animate-ken-burns'
+            }`}
+          />
+        )}
+      </div>
+
+      {/* Multi-stop Coastal Marine Scrim */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(11,60,68,0.52) 0%, rgba(11,60,68,0.22) 38%, rgba(11,60,68,0.38) 70%, rgba(11,60,68,0.76) 100%), radial-gradient(ellipse 74% 52% at 50% 48%, rgba(11,60,68,0.34) 0%, rgba(11,60,68,0) 100%)',
+        }}
+      />
+
+      {/* Editorial Foreground Stage */}
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 pb-8 pt-28 text-center sm:px-10 sm:pb-12 sm:pt-32">
+        <div className="h-2" aria-hidden="true" />
+
+        <div ref={contentRef} className="mx-auto flex max-w-4xl flex-col items-center will-change-transform">
+          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F7F3EC]/85 sm:text-xs">
+            {t.vista.hero.eyebrow}
+          </p>
+
+          <MaskLines
+            as="h1"
+            immediate
+            ready={preloaderDone}
+            delay={0.08}
+            lines={t.vista.hero.headlineLines}
+            className="font-[var(--font-editorial)] text-[clamp(3.25rem,8.6vw,7.4rem)] font-light leading-[0.94] tracking-[-0.015em] text-[#F7F3EC] drop-shadow-[0_4px_28px_rgba(11,60,68,0.42)]"
+            lineClassName="last:italic last:font-normal"
+          />
+
+          <span
+            aria-hidden="true"
+            className="my-5 block h-[1px] w-16 bg-[#9E5A28]/90 sm:my-7 sm:w-20"
+          />
+
+          <p className="max-w-xl text-sm font-light leading-relaxed text-[#F7F3EC]/88 sm:text-base">
+            {t.vista.hero.tagline}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => onNavigate('interiores')}
+            className="group mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#F7F3EC]/30 bg-[#0B3C44]/35 px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.2em] text-[#F7F3EC] backdrop-blur-md transition-all duration-300 hover:border-[#9E5A28] hover:bg-[#9E5A28]/85"
+          >
+            <span>{t.vista.hero.exploreResidences}</span>
+            <ArrowRight
+              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1"
+              strokeWidth={1.5}
+            />
+          </button>
+        </div>
+
+        {/* Animated Vertical Scroll Indicator */}
+        <div
+          ref={cueRef}
+          className="flex flex-col items-center gap-2.5 text-[#F7F3EC]/80 will-change-transform"
+        >
+          <span className="text-[10px] font-medium uppercase tracking-[0.26em]">
+            {t.vista.hero.scrollCue}
+          </span>
+          <div className="relative h-10 w-[1px] overflow-hidden bg-[#F7F3EC]/25">
+            <span className="animate-scroll-drop block h-5 w-full bg-[#9E5A28]" />
+          </div>
+        </div>
+      </div>
+
+      {/* Coastal Sand Exit Veil (scrubbed on scroll into Manifesto) */}
+      <div
+        ref={exitVeilRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 opacity-0 will-change-opacity"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(247,243,236,0.34) 0%, rgba(247,243,236,0.85) 68%, #F7F3EC 100%)',
+        }}
+      />
+    </section>
+  );
+}

@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme {
+  --color-sand: #F7F3EC;
+  --color-sand-warm: #EFE9DD;
+  --color-sand-pure: #FAF6EE;
+  --color-marine: #0B3C44;
+  --color-marine-mid: #0E5A64;
+  --color-copper: #9E5A28;
+  --color-charcoal: #1A1A18;
+
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-dive: cubic-bezier(0.6, 0, 0.08, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background-color: #0B3C44;
+  scrollbar-color: rgba(11, 60, 68, 0.38) #F7F3EC;
+  scrollbar-width: thin;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #F7F3EC;
+  color: #1A1A18;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #0B3C44;
+  color: #F7F3EC;
+}
+
+:focus-visible {
+  outline: 2px solid #9E5A28;
+  outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F3EC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(11, 60, 68, 0.34);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(158, 90, 40, 0.56);
+}
+
+/* Editorial Line-Mask Reveal helper (inspired by ref-ferrat) */
+.split-line {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.split-line-inner {
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* Subtle Palm Breeze Shadow on Arena surfaces */
+.palm-breeze-right {
+  animation: doral-palm-right 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.palm-breeze-left {
+  animation: doral-palm-left 21s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes doral-palm-right {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate3d(-18px, 12px, 0) rotate(-3deg) scale(1.03);
+  }
+}
+
+@keyframes doral-palm-left {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate3d(18px, 10px, 0) rotate(2.8deg) scale(1.03);
+  }
+}
+
+/* Hero Scroll Cue Pulse */
+@keyframes scroll-drop {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 220%, 0);
+    opacity: 0;
+  }
+}
+
+.animate-scroll-drop {
+  animation: scroll-drop 2.2s var(--ease-editorial) infinite;
+}
+
+/* Pulsing Masterplan Pin Ring */
+@keyframes pin-radar {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+.animate-pin-radar {
+  animation: pin-radar 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Ken Burns Fallback for Hero when Video is unavailable */
+@keyframes ken-burns-slow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: ken-burns-slow 24s ease-in-out infinite alternate;
+}
+
+/* Tabular numbers utility */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .palm-breeze-right,
+  .palm-breeze-left,
+  .animate-scroll-drop,
+  .animate-pin-radar,
+  .animate-ken-burns {
+    animation: none !important;
+  }
+}
