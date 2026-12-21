@@ -79,7 +79,7 @@ export function AerialManifestoSection() {
               <SmartImage
                 src={ASSETS.manifestoBeach}
                 alt=""
-                className="h-full w-full object-cover object-center opacity-50"
+                className="h-full w-full object-cover object-[center_58%] opacity-85"
               />
             </div>
             <div
@@ -87,7 +87,7 @@ export function AerialManifestoSection() {
               className="pointer-events-none absolute inset-0 z-[1]"
               style={{
                 background:
-                  'linear-gradient(180deg, #DBD6CC 0%, rgba(219,214,204,0.58) 38%, rgba(219,214,204,0.68) 72%, #DBD6CC 100%), radial-gradient(ellipse 75% 70% at 32% 52%, rgba(219,214,204,0.62) 0%, rgba(219,214,204,0.18) 100%)',
+                  'linear-gradient(180deg, rgba(219,214,204,0.72) 0%, rgba(219,214,204,0.22) 32%, rgba(219,214,204,0.28) 72%, rgba(219,214,204,0.88) 100%), radial-gradient(ellipse 68% 62% at 28% 52%, rgba(219,214,204,0.42) 0%, rgba(219,214,204,0.06) 100%)',
               }}
             />
           </>
