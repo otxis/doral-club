@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
-  Map as MapIcon,
+  ChevronDown,
   RotateCcw,
   Search,
   X,
@@ -19,6 +19,7 @@ import {
   TOTAL_LOTS,
   TOTAL_PLAN_AREA,
   type BlockId,
+  type LotRecord,
 } from '../data/lots';
 import type { AppView } from '../i18n/translations';
 import { MaskLines, PalmShadow } from '../components/ui/MaskReveal';
@@ -28,10 +29,16 @@ interface LotesViewProps {
   onNavigate: (view: AppView) => void;
 }
 
+const INITIAL_VISIBLE_LOTS = 10;
+const VISIBLE_LOTS_STEP = 20;
+
 export function LotesView({ onNavigate }: LotesViewProps) {
   const { lang, t } = useLanguage();
   const [selectedBlock, setSelectedBlock] = useState<'all' | BlockId>('all');
+  const [hoveredBlock, setHoveredBlock] = useState<BlockId | null>(null);
+  const [activeLot, setActiveLot] = useState<LotRecord | null>(null);
   const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_LOTS);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -82,24 +89,75 @@ export function LotesView({ onNavigate }: LotesViewProps) {
     return LOTS_DATA.some((lot) => String(lot.number).includes(normalizedQuery));
   }, [normalizedQuery, selectedBlock, filteredLots.length]);
 
+  const isFiltered = selectedBlock !== 'all' || normalizedQuery.length > 0;
+  const displayedLots = useMemo(
+    () => (isFiltered ? filteredLots : filteredLots.slice(0, visibleCount)),
+    [filteredLots, isFiltered, visibleCount]
+  );
+  const remainingCount = Math.max(0, filteredLots.length - displayedLots.length);
+
+  // Floating selection card data (Lote, Manzana, Área en m² — no prices or quote buttons)
+  const floatingCardData = useMemo(() => {
+    if (hoveredBlock) {
+      const summary = BLOCK_SUMMARY_MAP[hoveredBlock];
+      return {
+        lotValue: `${summary.lotCount} ${t.lotes.summary.lotsLabel.toLowerCase()}`,
+        blockValue: `${t.lotes.controls.blockLabel} ${hoveredBlock}`,
+        areaValue: `${formatArea(summary.planArea, 2)} m²`,
+      };
+    }
+
+    if (activeLot) {
+      return {
+        lotValue: String(activeLot.number).padStart(3, '0'),
+        blockValue: `${t.lotes.controls.blockLabel} ${activeLot.block}`,
+        areaValue: `${formatArea(activeLot.area)} m²`,
+      };
+    }
+
+    if (normalizedQuery && filteredLots.length === 1) {
+      const lot = filteredLots[0];
+      return {
+        lotValue: String(lot.number).padStart(3, '0'),
+        blockValue: `${t.lotes.controls.blockLabel} ${lot.block}`,
+        areaValue: `${formatArea(lot.area)} m²`,
+      };
+    }
+
+    if (selectedBlock !== 'all') {
+      const summary = BLOCK_SUMMARY_MAP[selectedBlock];
+      return {
+        lotValue: `${summary.lotCount} ${t.lotes.summary.lotsLabel.toLowerCase()}`,
+        blockValue: `${t.lotes.controls.blockLabel} ${selectedBlock}`,
+        areaValue: `${formatArea(summary.planArea, 2)} m²`,
+      };
+    }
+
+    return null;
+  }, [
+    hoveredBlock,
+    activeLot,
+    normalizedQuery,
+    filteredLots,
+    selectedBlock,
+    t.lotes.controls.blockLabel,
+    t.lotes.summary.lotsLabel,
+    locale,
+  ]);
+
   const activeSummary = useMemo(() => {
     if (selectedBlock === 'all') {
       return {
         title: t.lotes.summary.allTitle,
         lotCount: TOTAL_LOTS,
         planArea: TOTAL_PLAN_AREA,
-        minArea: Math.min(...LOTS_DATA.map((l) => l.area)),
-        maxArea: Math.max(...LOTS_DATA.map((l) => l.area)),
       };
     }
     const blockSummary = BLOCK_SUMMARY_MAP[selectedBlock];
-    const blockLots = LOTS_DATA.filter((l) => l.block === selectedBlock);
     return {
       title: `${t.lotes.controls.blockLabel} ${selectedBlock}`,
       lotCount: blockSummary.lotCount,
       planArea: blockSummary.planArea,
-      minArea: Math.min(...blockLots.map((l) => l.area)),
-      maxArea: Math.max(...blockLots.map((l) => l.area)),
     };
   }, [selectedBlock, t.lotes.controls.blockLabel, t.lotes.summary.allTitle]);
 
@@ -133,7 +191,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
     if (!dragStateRef.current.active) return;
     const dx = e.clientX - dragStateRef.current.startX;
     const dy = e.clientY - dragStateRef.current.startY;
-    const maxOffset = (zoom - 1) * 420;
+    const maxOffset = (zoom - 1) * 520;
     setPan({
       x: Math.max(-maxOffset, Math.min(maxOffset, dragStateRef.current.origX + dx)),
       y: Math.max(-maxOffset, Math.min(maxOffset, dragStateRef.current.origY + dy)),
@@ -145,84 +203,45 @@ export function LotesView({ onNavigate }: LotesViewProps) {
     setIsDragging(false);
   };
 
+  const handleSelectBlock = (block: 'all' | BlockId) => {
+    setSelectedBlock(block);
+    setActiveLot(null);
+    if (block === 'all') {
+      setVisibleCount(INITIAL_VISIBLE_LOTS);
+    }
+  };
+
   const lotsMapSrc = ASSETS.masterplanLayers.lots ?? ASSETS.masterplan;
 
   return (
-    <section className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#DBD6CC] pt-24 text-[#4A3C35] sm:pt-32">
+    <section className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#DBD6CC] pt-20 text-[#4A3C35] sm:pt-24">
       <PalmShadow side="right" />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 sm:px-8 lg:px-14">
-        {/* Editorial Header */}
-        <div className="grid grid-cols-1 gap-6 border-b border-[#8A8074]/30 pb-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#8A8074]">
+      {/* 1. Compact Editorial Header */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-5 sm:px-6 md:px-8">
+        <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8A8074] sm:text-[11px]">
               {t.lotes.eyebrow}
             </p>
             <MaskLines
               as="h1"
               immediate
               ready
-              lines={t.lotes.titleLines}
-              className="font-[var(--font-editorial)] text-[clamp(2.2rem,4.8vw,4.3rem)] font-light leading-[1.03] tracking-[-0.02em] text-[#4A3C35]"
-              lineClassName="last:italic last:text-[#8A8074]"
+              lines={[`${t.lotes.titleLines[0]} ${t.lotes.titleLines[1]}`]}
+              className="mt-1 font-[var(--font-editorial)] text-[clamp(1.85rem,3.4vw,3rem)] font-light leading-[1.06] tracking-[-0.02em] text-[#4A3C35]"
             />
           </div>
-
-          <div className="lg:col-span-5">
-            <p className="text-sm leading-[1.78] text-[#4A3C35]/84 sm:text-[15px]">
-              {t.lotes.lead}
-            </p>
-          </div>
+          <p className="max-w-md text-xs leading-relaxed text-[#4A3C35]/80 sm:text-sm md:text-right">
+            {t.lotes.map.panHint}
+          </p>
         </div>
+      </div>
 
-        {/* Wide Zoomable Numbered Lots Map (1–147) */}
-        <div className="mt-10">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A8074]">
-                <MapIcon className="h-3.5 w-3.5 text-[#8294A4]" strokeWidth={1.5} />
-                <span>{t.lotes.map.eyebrow}</span>
-              </p>
-              <h2 className="mt-1 font-[var(--font-editorial)] text-2xl font-normal text-[#4A3C35] sm:text-3xl">
-                {t.lotes.map.title}
-              </h2>
-            </div>
-
-            {/* Simple Zoom Controls (+ / - / Reset) */}
-            <div className="doral-glass-soft flex items-center gap-1 rounded-full border border-[#8A8074]/40 bg-[#4A3C35] px-2 py-1 text-[#DBD6CC]">
-              <button
-                type="button"
-                onClick={() => adjustZoom(-0.5)}
-                disabled={zoom <= 1}
-                aria-label={t.lotes.map.zoomOut}
-                className="rounded-full bg-[#8294A4]/25 p-1.5 text-[#DBD6CC] transition-colors hover:bg-[#8294A4] hover:text-[#4A3C35] disabled:opacity-35"
-              >
-                <ZoomOut className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-              <span className="min-w-[3.25rem] text-center text-[11px] font-semibold tabular-nums">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                type="button"
-                onClick={() => adjustZoom(0.5)}
-                disabled={zoom >= 3.5}
-                aria-label={t.lotes.map.zoomIn}
-                className="rounded-full bg-[#8294A4]/25 p-1.5 text-[#DBD6CC] transition-colors hover:bg-[#8294A4] hover:text-[#4A3C35] disabled:opacity-35"
-              >
-                <ZoomIn className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-              <button
-                type="button"
-                onClick={resetZoom}
-                disabled={zoom <= 1 && pan.x === 0 && pan.y === 0}
-                aria-label={t.lotes.map.zoomReset}
-                className="ml-1 rounded-full border-l border-[#9EA3A6]/35 pl-2 pr-1.5 text-[#DBD6CC]/80 transition-colors hover:text-[#8294A4] disabled:opacity-35"
-              >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </button>
-            </div>
-          </div>
-
+      {/* 2. Full-Width Protagonist Numbered Map (1–147) */}
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-6 md:px-8">
+        <div className="relative h-[50dvh] min-h-[300px] w-full overflow-hidden border border-[#8A8074]/35 bg-[#DBD6CC] shadow-[0_22px_58px_rgba(74,60,53,0.12)] sm:h-[60dvh] lg:h-[66dvh] lg:min-h-[520px]">
+          {/* Interactive Zoom/Pan Stage */}
           <div
             onDoubleClick={() => {
               if (zoom > 1) resetZoom();
@@ -232,7 +251,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className={`relative aspect-[16/10] w-full overflow-hidden border border-[#8A8074]/40 bg-[#4A3C35]/10 shadow-[0_24px_60px_rgba(74,60,53,0.14)] select-none sm:aspect-[16/9] ${
+            className={`h-full w-full select-none ${
               zoom > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
             }`}
           >
@@ -243,25 +262,141 @@ export function LotesView({ onNavigate }: LotesViewProps) {
                   ? 'none'
                   : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
               }}
-              className="h-full w-full will-change-transform"
+              className="flex h-full w-full items-center justify-center will-change-transform"
             >
               <SmartImage
                 src={lotsMapSrc}
                 alt={t.lotes.map.title}
                 priority
                 draggable={false}
-                className="h-full w-full object-contain sm:object-cover"
+                className="h-full w-full object-contain"
               />
             </div>
           </div>
 
-          <p className="mt-2.5 text-[11px] text-[#4A3C35]/72">{t.lotes.map.panHint}</p>
+          {/* Floating Zoom Controls (Top-Right) */}
+          <div className="doral-glass-soft absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/90 px-2 py-1 text-[#DBD6CC] sm:right-4 sm:top-4">
+            <button
+              type="button"
+              onClick={() => adjustZoom(-0.5)}
+              disabled={zoom <= 1}
+              aria-label={t.lotes.map.zoomOut}
+              className="rounded-full bg-[#8294A4]/25 p-1.5 text-[#DBD6CC] transition-colors hover:bg-[#8294A4] hover:text-[#4A3C35] disabled:opacity-35"
+            >
+              <ZoomOut className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+            <span className="min-w-[3.1rem] text-center text-[11px] font-semibold tabular-nums">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => adjustZoom(0.5)}
+              disabled={zoom >= 3.5}
+              aria-label={t.lotes.map.zoomIn}
+              className="rounded-full bg-[#8294A4]/25 p-1.5 text-[#DBD6CC] transition-colors hover:bg-[#8294A4] hover:text-[#4A3C35] disabled:opacity-35"
+            >
+              <ZoomIn className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+            <button
+              type="button"
+              onClick={resetZoom}
+              disabled={zoom <= 1 && pan.x === 0 && pan.y === 0}
+              aria-label={t.lotes.map.zoomReset}
+              className="ml-0.5 rounded-full border-l border-[#9EA3A6]/35 pl-2 pr-1 text-[#DBD6CC]/82 transition-colors hover:text-[#8294A4] disabled:opacity-35"
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
+
+          {/* Floating Selection Card (Bottom-Left — Lote, Manzana, Área m²) */}
+          <AnimatePresence>
+            {floatingCardData && (
+              <motion.div
+                key={`${floatingCardData.blockValue}-${floatingCardData.lotValue}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.22, ease: EASES.editorialBezier }}
+                className="doral-glass pointer-events-none absolute bottom-3 left-3 z-20 hidden rounded-sm border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-5 py-3.5 text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.18)] sm:bottom-4 sm:left-4 sm:block"
+              >
+                <div className="flex items-center gap-6">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A8074]">
+                      {t.lotes.floatingCard.lotLabel}
+                    </p>
+                    <p className="mt-0.5 font-[var(--font-editorial)] text-xl font-medium leading-tight text-[#4A3C35] tabular-nums">
+                      {floatingCardData.lotValue}
+                    </p>
+                  </div>
+                  <div className="h-8 w-[1px] bg-[#8A8074]/30" />
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A8074]">
+                      {t.lotes.floatingCard.blockLabel}
+                    </p>
+                    <p className="mt-0.5 font-[var(--font-editorial)] text-xl font-medium leading-tight text-[#4A3C35]">
+                      {floatingCardData.blockValue}
+                    </p>
+                  </div>
+                  <div className="h-8 w-[1px] bg-[#8A8074]/30" />
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A8074]">
+                      {t.lotes.floatingCard.areaLabel}
+                    </p>
+                    <p className="mt-0.5 font-[var(--font-editorial)] text-xl font-medium leading-tight text-[#4A3C35] tabular-nums">
+                      {floatingCardData.areaValue}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        {/* Search + Block Filter Bar (Todas, A–M) */}
-        <div className="mt-12 flex flex-col gap-4 border-y border-[#8A8074]/30 py-5 lg:flex-row lg:items-center lg:justify-between">
+        {/* Mobile Floating Selection Summary Bar */}
+        <AnimatePresence>
+          {floatingCardData && (
+            <motion.div
+              key={`mob-${floatingCardData.blockValue}-${floatingCardData.lotValue}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 4 }}
+              transition={{ duration: 0.2, ease: EASES.editorialBezier }}
+              className="mt-2.5 flex items-center justify-between gap-3 border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-4 py-2.5 text-[#4A3C35] sm:hidden"
+            >
+              <div>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8A8074]">
+                  {t.lotes.floatingCard.lotLabel}
+                </p>
+                <p className="font-[var(--font-editorial)] text-lg font-medium tabular-nums">
+                  {floatingCardData.lotValue}
+                </p>
+              </div>
+              <div className="text-center">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8A8074]">
+                  {t.lotes.floatingCard.blockLabel}
+                </p>
+                <p className="font-[var(--font-editorial)] text-lg font-medium">
+                  {floatingCardData.blockValue}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8A8074]">
+                  {t.lotes.floatingCard.areaLabel}
+                </p>
+                <p className="font-[var(--font-editorial)] text-lg font-medium tabular-nums">
+                  {floatingCardData.areaValue}
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* 3. Single-Row Clean Filter Bar & Compact Summary */}
+      <div className="relative z-10 mx-auto mt-7 w-full max-w-[1440px] px-4 pb-16 sm:px-6 md:px-8">
+        <div className="flex flex-col gap-3 border-y border-[#8A8074]/30 py-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Numeric Lot Search */}
-          <div className="relative w-full lg:max-w-xs">
+          <div className="relative w-full shrink-0 lg:w-64">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A8074]"
               strokeWidth={1.5}
@@ -270,35 +405,41 @@ export function LotesView({ onNavigate }: LotesViewProps) {
               type="text"
               inputMode="numeric"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setActiveLot(null);
+              }}
               placeholder={t.lotes.controls.searchPlaceholder}
               aria-label={t.lotes.controls.searchLabel}
-              className="w-full rounded-full border border-[#8A8074]/45 bg-[#DBD6CC] py-2.5 pl-10 pr-9 text-xs font-medium tracking-wide text-[#4A3C35] placeholder:text-[#4A3C35]/50 focus:border-[#4A3C35] focus:outline-none sm:text-sm"
+              className="min-h-[40px] w-full rounded-full border border-[#8A8074]/45 bg-[#DBD6CC] py-2 pl-10 pr-9 text-xs font-medium tracking-wide text-[#4A3C35] placeholder:text-[#4A3C35]/52 focus:border-[#4A3C35] focus:outline-none sm:text-sm"
             />
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery('')}
+                onClick={() => {
+                  setQuery('');
+                  setActiveLot(null);
+                }}
                 aria-label={t.lotes.controls.clearSearch}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#4A3C35]/60 transition-colors hover:bg-[#4A3C35]/10 hover:text-[#4A3C35]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#4A3C35]/65 transition-colors hover:bg-[#4A3C35]/10 hover:text-[#4A3C35]"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             )}
           </div>
 
-          {/* Block Pills */}
+          {/* Touch-Friendly Horizontal Scrollable Manzana Chips */}
           <div
             role="tablist"
             aria-label={t.lotes.controls.blockLabel}
-            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:flex-wrap lg:justify-end lg:overflow-visible lg:pb-0"
+            className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 lg:justify-end lg:pb-0"
           >
             <button
               type="button"
               role="tab"
               aria-selected={selectedBlock === 'all'}
-              onClick={() => setSelectedBlock('all')}
-              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[background-color,border-color,color] duration-200 ${
+              onClick={() => handleSelectBlock('all')}
+              className={`min-h-[38px] shrink-0 rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[background-color,border-color,color] duration-200 ${
                 selectedBlock === 'all'
                   ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
                   : 'border-[#8A8074]/40 bg-[#DBD6CC] text-[#4A3C35]/85 hover:border-[#8294A4] hover:bg-[#8294A4]/24'
@@ -315,8 +456,10 @@ export function LotesView({ onNavigate }: LotesViewProps) {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSelectedBlock(blockId)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-[background-color,border-color,color] duration-200 ${
+                  onMouseEnter={() => setHoveredBlock(blockId)}
+                  onMouseLeave={() => setHoveredBlock((prev) => (prev === blockId ? null : prev))}
+                  onClick={() => handleSelectBlock(blockId)}
+                  className={`min-h-[38px] shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] transition-[background-color,border-color,color] duration-200 ${
                     active
                       ? 'border-[#8294A4] bg-[#8294A4] text-[#4A3C35]'
                       : 'border-[#8A8074]/40 bg-[#DBD6CC] text-[#4A3C35]/85 hover:border-[#8294A4] hover:bg-[#8294A4]/24'
@@ -329,107 +472,134 @@ export function LotesView({ onNavigate }: LotesViewProps) {
           </div>
         </div>
 
-        {/* Active Block Summary Band */}
-        <div className="mt-8 border border-[#8A8074]/35 bg-[#4A3C35] p-6 text-[#DBD6CC] sm:p-8">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8294A4]">
-                {t.lotes.summary.showingCount} {filteredLots.length} / {TOTAL_LOTS}{' '}
-                {t.lotes.summary.lotsLabel.toLowerCase()}
-              </p>
-              <h3 className="mt-1.5 font-[var(--font-editorial)] text-3xl font-light text-[#DBD6CC] sm:text-4xl">
-                {activeSummary.title}
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:col-span-7">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9EA3A6]">
-                  {t.lotes.summary.lotsLabel}
-                </p>
-                <p className="mt-1 font-[var(--font-editorial)] text-3xl font-light text-[#DBD6CC] tabular-nums">
-                  {activeSummary.lotCount}
-                </p>
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9EA3A6]">
-                  {t.lotes.summary.totalAreaLabel}
-                </p>
-                <p className="mt-1 font-[var(--font-editorial)] text-2xl font-light text-[#DBD6CC] tabular-nums sm:text-3xl">
-                  {formatArea(activeSummary.planArea, 2)} m²
-                </p>
-              </div>
-              <div className="col-span-2 sm:col-span-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9EA3A6]">
-                  {t.lotes.summary.rangeLabel}
-                </p>
-                <p className="mt-1 font-[var(--font-editorial)] text-2xl font-light text-[#DBD6CC] tabular-nums sm:text-3xl">
-                  {formatArea(activeSummary.minArea)}–{formatArea(activeSummary.maxArea)} m²
-                </p>
-              </div>
-            </div>
+        {/* Compact Summary Strip */}
+        <div className="mt-5 flex flex-col justify-between gap-4 border border-[#8A8074]/35 bg-[#4A3C35] px-5 py-4 text-[#DBD6CC] sm:flex-row sm:items-center sm:px-7">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8294A4]">
+              {t.lotes.summary.showingCount} {displayedLots.length} / {filteredLots.length}{' '}
+              {t.lotes.summary.lotsLabel.toLowerCase()}
+            </p>
+            <h2 className="mt-0.5 font-[var(--font-editorial)] text-2xl font-light text-[#DBD6CC] sm:text-3xl">
+              {activeSummary.title}
+            </h2>
           </div>
 
-          <p className="mt-5 border-t border-[#9EA3A6]/22 pt-3 text-[11px] text-[#DBD6CC]/75">
-            {t.lotes.summary.planNote}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-6 sm:gap-10">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9EA3A6]">
+                {t.lotes.summary.lotsLabel}
+              </p>
+              <p className="font-[var(--font-editorial)] text-2xl font-light text-[#DBD6CC] tabular-nums sm:text-3xl">
+                {activeSummary.lotCount}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#9EA3A6]">
+                {t.lotes.summary.totalAreaLabel}
+              </p>
+              <p className="font-[var(--font-editorial)] text-2xl font-light text-[#DBD6CC] tabular-nums sm:text-3xl">
+                {formatArea(activeSummary.planArea, 2)} m²
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Clean Editorial Schedule of Lots */}
-        <div className="mt-8">
-          {filteredLots.length > 0 ? (
-            <motion.div
-              key={`${selectedBlock}-${normalizedQuery}`}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: EASES.editorialBezier }}
-              className="overflow-hidden border border-[#8A8074]/35 bg-[#DBD6CC]"
-            >
-              {/* Desktop/Tablet Multi-Column Header */}
-              <div className="grid grid-cols-3 border-b border-[#8A8074]/30 bg-[#9EA3A6]/22 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4A3C35] sm:px-6 md:hidden">
-                <span>{t.lotes.table.lotCol}</span>
-                <span className="text-center">{t.lotes.table.blockCol}</span>
-                <span className="text-right">{t.lotes.table.areaCol}</span>
-              </div>
+        {/* 4. Minimalist Editorial Paginated Table (NO dense 4-col grid, NO status/quote buttons) */}
+        <div className="mt-6">
+          {displayedLots.length > 0 ? (
+            <div className="overflow-x-auto border-t border-[#8A8074]/30">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#8A8074]/35 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A8074] sm:text-[11px]">
+                    <th scope="col" className="py-3.5 pl-2 pr-4 sm:pl-4">
+                      {t.lotes.table.blockAndLotCol}
+                    </th>
+                    <th scope="col" className="py-3.5 px-4 text-right sm:text-left">
+                      {t.lotes.table.areaCol}
+                    </th>
+                    <th scope="col" className="hidden py-3.5 pl-4 pr-2 text-right sm:table-cell sm:pr-4">
+                      {t.lotes.table.referenceCol}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedLots.map((lot) => {
+                    const isActiveRow = activeLot?.number === lot.number;
+                    return (
+                      <tr
+                        key={lot.number}
+                        onMouseEnter={() => setActiveLot(lot)}
+                        onClick={() =>
+                          setActiveLot((prev) => (prev?.number === lot.number ? null : lot))
+                        }
+                        className={`cursor-pointer border-b border-[#8A8074]/30 transition-colors duration-200 ${
+                          isActiveRow ? 'bg-[#8294A4]/18' : 'hover:bg-[#9EA3A6]/18'
+                        }`}
+                      >
+                        <td className="py-4 pl-2 pr-4 sm:pl-4">
+                          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                            <span className="inline-flex items-center gap-2 font-[var(--font-editorial)] text-xl font-medium text-[#4A3C35] sm:text-2xl">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                                  isActiveRow ? 'bg-[#4A3C35]' : 'bg-[#8294A4]'
+                                }`}
+                              />
+                              {t.lotes.controls.blockLabel} {lot.block}
+                            </span>
+                            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8A8074] tabular-nums sm:text-[13px]">
+                              {t.lotes.floatingCard.lotLabel}{' '}
+                              {String(lot.number).padStart(3, '0')}
+                            </span>
+                          </div>
+                          <p className="mt-1 pl-3.5 text-[11px] text-[#4A3C35]/65 sm:hidden">
+                            {t.lotes.table.referenceValue}
+                          </p>
+                        </td>
 
-              <div className="grid grid-cols-1 divide-y divide-[#8A8074]/20 md:grid-cols-2 md:divide-y-0 lg:grid-cols-3 xl:grid-cols-4">
-                {filteredLots.map((lot) => (
-                  <article
-                    key={lot.number}
-                    className="grid grid-cols-3 items-center px-4 py-3.5 transition-colors hover:bg-[#8294A4]/16 sm:px-6 md:border-b md:border-r md:border-[#8A8074]/20"
+                        <td className="whitespace-nowrap px-4 py-4 text-right font-[var(--font-editorial)] text-xl font-medium text-[#4A3C35] tabular-nums sm:text-left sm:text-2xl">
+                          {formatArea(lot.area)} m²
+                        </td>
+
+                        <td className="hidden py-4 pl-4 pr-2 text-right text-xs tracking-wide text-[#4A3C35]/72 sm:table-cell sm:pr-4 sm:text-sm">
+                          {t.lotes.table.referenceValue}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+
+              {/* VER MÁS LOTES Progressive Disclosure Button */}
+              {!isFiltered && remainingCount > 0 && (
+                <div className="mt-8 flex flex-col items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + VISIBLE_LOTS_STEP)}
+                    className="inline-flex items-center gap-2.5 rounded-full border border-[#4A3C35] bg-[#4A3C35] px-8 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#DBD6CC] transition-colors duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
                   >
-                    <div className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#8294A4]" />
-                      <span className="font-[var(--font-editorial)] text-xl font-medium text-[#4A3C35] tabular-nums">
-                        {String(lot.number).padStart(3, '0')}
-                      </span>
-                    </div>
+                    <span>{t.lotes.table.showMoreCta}</span>
+                    <ChevronDown className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
+                  <p className="text-[11px] text-[#4A3C35]/68 tabular-nums">
+                    {remainingCount} {t.lotes.table.remainingSuffix}
+                  </p>
+                </div>
+              )}
 
-                    <div className="text-center">
-                      <span className="inline-block rounded-full border border-[#8A8074]/35 bg-[#9EA3A6]/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4A3C35]">
-                        {t.lotes.controls.blockPrefix} {lot.block}
-                      </span>
-                    </div>
-
-                    <div className="text-right text-sm font-medium text-[#4A3C35] tabular-nums">
-                      {formatArea(lot.area)} m²
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </motion.div>
+              <p className="mt-6 text-[11px] text-[#4A3C35]/65">{t.lotes.summary.planNote}</p>
+            </div>
           ) : (
             <div className="border border-[#8A8074]/35 bg-[#9EA3A6]/18 px-6 py-12 text-center">
-              <h4 className="font-[var(--font-editorial)] text-2xl text-[#4A3C35]">
+              <h3 className="font-[var(--font-editorial)] text-2xl text-[#4A3C35]">
                 {t.lotes.table.emptyTitle}
-              </h4>
+              </h3>
               <p className="mt-2 text-xs text-[#4A3C35]/78 sm:text-sm">
                 {t.lotes.table.emptyBody}
               </p>
               {hasMatchesInOtherBlock && (
                 <button
                   type="button"
-                  onClick={() => setSelectedBlock('all')}
+                  onClick={() => handleSelectBlock('all')}
                   className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#4A3C35] bg-[#4A3C35] px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#DBD6CC] transition-colors hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
                 >
                   {t.lotes.table.showAllBlocksCta}
@@ -446,7 +616,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_80%_50%,rgba(130,148,164,0.22)_0%,rgba(74,60,53,0)_75%)]"
         />
-        <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+        <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8294A4]">
               {t.lotes.cta.eyebrow}

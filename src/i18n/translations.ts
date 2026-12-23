@@ -186,10 +186,20 @@ export interface TranslationSchema {
     table: {
       lotCol: string;
       blockCol: string;
+      blockAndLotCol: string;
       areaCol: string;
+      referenceCol: string;
+      referenceValue: string;
+      showMoreCta: string;
+      remainingSuffix: string;
       emptyTitle: string;
       emptyBody: string;
       showAllBlocksCta: string;
+    };
+    floatingCard: {
+      lotLabel: string;
+      blockLabel: string;
+      areaLabel: string;
     };
     cta: {
       eyebrow: string;
@@ -616,7 +626,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           porteria: {
             index: '04',
             eyebrow: 'Llegada & Respaldo',
-            title: 'Portería Monumental',
+            title: 'Acceso a la vida de tus sueños',
             body: 'El umbral del conjunto recibe con muros de piedra rústica, cubierta flotante en madera y control de acceso permanente para la tranquilidad de residentes e invitados.',
           },
         },
@@ -681,10 +691,20 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       table: {
         lotCol: 'Lote',
         blockCol: 'Manzana',
-        areaCol: 'Área (m²)',
+        blockAndLotCol: 'Manzana y Lote',
+        areaCol: 'Área',
+        referenceCol: 'Ubicación / Referencia',
+        referenceValue: 'Conjunto Campestre · San Antero',
+        showMoreCta: 'Ver más lotes',
+        remainingSuffix: 'restantes',
         emptyTitle: 'Sin lotes en este filtro',
         emptyBody: 'No se encontró ese número de lote dentro de la manzana seleccionada.',
         showAllBlocksCta: 'Ver en todas las manzanas',
+      },
+      floatingCard: {
+        lotLabel: 'Lote',
+        blockLabel: 'Manzana',
+        areaLabel: 'Área',
       },
       cta: {
         eyebrow: 'Asesoría de Disponibilidad',
@@ -1198,7 +1218,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
           porteria: {
             index: '04',
             eyebrow: 'Arrival & Peace of Mind',
-            title: 'Monumental Gatehouse',
+            title: 'Gateway to the life of your dreams',
             body: 'Textured natural stone walls, floating timber canopy, and round-the-clock access control frame every arrival into the club.',
           },
         },
@@ -1263,10 +1283,20 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       table: {
         lotCol: 'Lot',
         blockCol: 'Block',
-        areaCol: 'Area (m²)',
+        blockAndLotCol: 'Block & Lot',
+        areaCol: 'Area',
+        referenceCol: 'Location / Reference',
+        referenceValue: 'Country Estate · San Antero',
+        showMoreCta: 'Show more lots',
+        remainingSuffix: 'remaining',
         emptyTitle: 'No lots match this filter',
         emptyBody: 'That lot number was not found within the selected block.',
         showAllBlocksCta: 'Search across all blocks',
+      },
+      floatingCard: {
+        lotLabel: 'Lot',
+        blockLabel: 'Block',
+        areaLabel: 'Area',
       },
       cta: {
         eyebrow: 'Availability Advisory',
