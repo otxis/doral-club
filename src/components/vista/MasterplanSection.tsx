@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Compass, Eye, EyeOff, Layers, MapPin, X } from 'lucide-react';
+import { Compass, Layers, MapPin, MousePointerClick, X } from 'lucide-react';
 import { ASSETS } from '../../lib/assets';
 import { EASES, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
@@ -8,7 +8,7 @@ import { MaskLines, PalmShadow, RevealBlock } from '../ui/MaskReveal';
 import { SmartImage } from '../ui/SmartImage';
 
 type PinCategory = 'club' | 'stages' | 'access';
-type MasterplanLayerKey = 'base' | 'stages' | 'lots';
+type MasterplanLayerKey = 'base' | 'stages';
 
 interface MasterplanPinDef {
   id: string;
@@ -19,9 +19,16 @@ interface MasterplanPinDef {
   image?: string | null;
 }
 
-// Coordinates verified against the updated 147-lot zenital masterplan (414b45b7 / cc5ccdbe / 0a453e0e)
+// Coordinates verified against the updated zenital masterplan (414b45b7)
 const MASTERPLAN_PINS: MasterplanPinDef[] = [
-  { id: 'porteria', code: '01', x: 62.3, y: 87.5, category: 'access', image: ASSETS.porteria },
+  {
+    id: 'porteria',
+    code: '01',
+    x: 62.3,
+    y: 87.5,
+    category: 'access',
+    image: ASSETS.porteriaSunset ?? ASSETS.porteria,
+  },
   { id: 'salon', code: '02', x: 42.2, y: 27.8, category: 'club', image: ASSETS.salonInterior },
   { id: 'piscina', code: '03', x: 47.6, y: 25.4, category: 'club', image: ASSETS.piscinaPrimary },
   { id: 'parque', code: '04', x: 56.2, y: 20.6, category: 'club', image: ASSETS.parqueInfantil },
@@ -39,10 +46,12 @@ export function MasterplanSection() {
   const reducedMotion = usePrefersReducedMotion();
 
   const [activeLayer, setActiveLayer] = useState<MasterplanLayerKey>('base');
-  const [showPins, setShowPins] = useState(true);
   const [filter, setFilter] = useState<'all' | PinCategory>('all');
-  const [selectedId, setSelectedId] = useState<string | null>('piscina');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [hasExploredPin, setHasExploredPin] = useState(false);
+
+  const isImplantacion = activeLayer === 'base';
 
   const availableLayers = useMemo(() => {
     const entries: Array<{ key: MasterplanLayerKey; label: string; src: string }> = [];
@@ -60,13 +69,6 @@ export function MasterplanSection() {
         src: ASSETS.masterplanLayers.stages,
       });
     }
-    if (ASSETS.masterplanLayers.lots) {
-      entries.push({
-        key: 'lots',
-        label: t.vista.masterplan.layers.lots,
-        src: ASSETS.masterplanLayers.lots,
-      });
-    }
     return entries;
   }, [t.vista.masterplan.layers]);
 
@@ -78,28 +80,46 @@ export function MasterplanSection() {
     [filter]
   );
 
-  const activePinId = hoveredId ?? selectedId;
-  const activePin = useMemo(
-    () => MASTERPLAN_PINS.find((p) => p.id === activePinId) ?? null,
-    [activePinId]
+  const selectedPin = useMemo(
+    () => (isImplantacion ? MASTERPLAN_PINS.find((p) => p.id === selectedId) ?? null : null),
+    [isImplantacion, selectedId]
   );
 
-  const activeCopy = activePin ? t.vista.masterplan.pins[activePin.id] : null;
+  const selectedCopy = selectedPin ? t.vista.masterplan.pins[selectedPin.id] : null;
 
   const desktopCardPosition = useMemo(() => {
-    if (!activePin) return '';
-    const alignRight = activePin.x > 56;
-    const alignBottom = activePin.y > 56;
+    if (!selectedPin) return '';
+    const alignRight = selectedPin.x > 56;
+    const alignBottom = selectedPin.y > 56;
     return [
       alignRight ? 'right-[calc(100%+18px)]' : 'left-[calc(100%+18px)]',
       alignBottom ? 'bottom-0' : 'top-0',
     ].join(' ');
-  }, [activePin]);
+  }, [selectedPin]);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSelectedId(null);
+        setHoveredId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedId]);
 
   const handleSelectLayer = (layer: MasterplanLayerKey) => {
     setActiveLayer(layer);
-    // Keep numbered lots 1–147 completely clear when switching to the lots layer
-    setShowPins(layer !== 'lots');
+    setHoveredId(null);
+    if (layer === 'stages') {
+      setSelectedId(null);
+    }
+  };
+
+  const handlePinClick = (pinId: string) => {
+    setHasExploredPin(true);
+    setSelectedId((prev) => (prev === pinId ? null : pinId));
   };
 
   return (
@@ -136,9 +156,8 @@ export function MasterplanSection() {
           </RevealBlock>
         </div>
 
-        {/* Masterplan Layer Selector + Category Filters Bar */}
+        {/* Strictly Mutually Exclusive Layer Selector + Implantación Category Filters */}
         <div className="mb-6 flex flex-col justify-between gap-4 border-y border-[#8A8074]/25 py-4 lg:flex-row lg:items-center">
-          {/* Layer Switcher (Base / Etapas 1–4 / 147 Lotes) */}
           {availableLayers.length > 1 && (
             <div className="flex flex-wrap items-center gap-2">
               <span className="mr-1 inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8A8074]">
@@ -159,7 +178,7 @@ export function MasterplanSection() {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleSelectLayer(layer.key)}
-                      className={`rounded-full border px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[background-color,border-color,color] duration-300 ${
+                      className={`rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-[background-color,border-color,color] duration-300 ${
                         isActive
                           ? 'border-[#8294A4] bg-[#8294A4] text-[#4A3C35]'
                           : 'border-[#8A8074]/40 bg-[#DBD6CC] text-[#4A3C35]/80 hover:border-[#8294A4] hover:bg-[#8294A4]/20'
@@ -170,57 +189,55 @@ export function MasterplanSection() {
                   );
                 })}
               </div>
-              <button
-                type="button"
-                onClick={() => setShowPins((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#8A8074]/35 bg-[#9EA3A6]/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4A3C35]/82 transition-colors hover:border-[#4A3C35] hover:text-[#4A3C35]"
-              >
-                {showPins ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>{t.vista.masterplan.pinsToggle.hide}</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    <span>{t.vista.masterplan.pinsToggle.show}</span>
-                  </>
-                )}
-              </button>
             </div>
           )}
 
-          {/* Category Filters */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['all', 'club', 'stages', 'access'] as const).map((key) => {
-              const active = filter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFilter(key);
-                    setShowPins(true);
-                    if (key !== 'all') {
-                      const firstMatch = MASTERPLAN_PINS.find((p) => p.category === key);
-                      if (firstMatch) setSelectedId(firstMatch.id);
-                    }
-                  }}
-                  className={`rounded-full border px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.15em] transition-[background-color,border-color,color] duration-300 sm:text-[11px] ${
-                    active
-                      ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
-                      : 'border-[#8A8074]/40 bg-[#DBD6CC] text-[#4A3C35]/80 hover:border-[#8294A4] hover:bg-[#8294A4]/20 hover:text-[#4A3C35]'
-                  }`}
-                >
-                  {t.vista.masterplan.filters[key]}
-                </button>
-              );
-            })}
-          </div>
+          {/* Category Filters — strictly hidden when viewing Etapas 1–4 */}
+          <AnimatePresence initial={false}>
+            {isImplantacion && (
+              <motion.div
+                key="implantacion-filters"
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: reducedMotion ? 0.12 : 0.24, ease: EASES.editorialBezier }}
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {(['all', 'club', 'stages', 'access'] as const).map((key) => {
+                  const active = filter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => {
+                        setFilter(key);
+                        setSelectedId(null);
+                      }}
+                      className={`rounded-full border px-3.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.15em] transition-[background-color,border-color,color] duration-300 sm:text-[11px] ${
+                        active
+                          ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
+                          : 'border-[#8A8074]/40 bg-[#DBD6CC] text-[#4A3C35]/80 hover:border-[#8294A4] hover:bg-[#8294A4]/20 hover:text-[#4A3C35]'
+                      }`}
+                    >
+                      {t.vista.masterplan.filters[key]}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        {/* Grand-Scale Interactive Masterplan Canvas with Instant Pre-Mounted Layer Crossfade */}
-        <div className="relative overflow-hidden border border-[#8A8074]/35 bg-[#4A3C35]/10 shadow-[0_28px_70px_rgba(74,60,53,0.16)]">
+        {/* Grand-Scale Interactive Masterplan Canvas */}
+        <div
+          className="relative overflow-hidden border border-[#8A8074]/35 bg-[#4A3C35]/10 shadow-[0_28px_70px_rgba(74,60,53,0.16)]"
+          onClick={() => {
+            if (selectedId) {
+              setSelectedId(null);
+              setHoveredId(null);
+            }
+          }}
+        >
           <div className="relative aspect-[16/9] w-full select-none">
             {availableLayers.map((layer) => {
               const isLayerActive = layer.key === (currentLayer?.key ?? 'base');
@@ -248,11 +265,30 @@ export function MasterplanSection() {
               className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(ellipse_95%_95%_at_50%_50%,rgba(74,60,53,0)_58%,rgba(74,60,53,0.28)_100%)]"
             />
 
-            {/* Interactive Pulsing Pins */}
+            {/* Subtle Explore Cue — disappears after first pin click */}
             <AnimatePresence>
-              {showPins &&
+              {isImplantacion && !hasExploredPin && !selectedId && (
+                <motion.div
+                  key="explore-cue"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: reducedMotion ? 0.15 : 0.35, ease: EASES.editorialBezier }}
+                  className="doral-glass-soft pointer-events-none absolute left-3 top-3 z-20 inline-flex items-center gap-1.5 rounded-full border border-[#DBD6CC]/35 bg-[#4A3C35]/78 px-3 py-1.5 text-[10px] font-medium tracking-[0.08em] text-[#DBD6CC] sm:left-4 sm:top-4 sm:text-[11px]"
+                >
+                  <MousePointerClick className="h-3.5 w-3.5 text-[#8294A4]" strokeWidth={1.5} />
+                  <span>{t.vista.masterplan.exploreCue}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Interactive Pins — strictly shown ONLY on Implantación */}
+            <AnimatePresence>
+              {isImplantacion &&
                 visiblePins.map((pin) => {
-                  const isSelected = activePin?.id === pin.id;
+                  const isSelected = selectedPin?.id === pin.id;
+                  const isHovered = hoveredId === pin.id && !isSelected;
+                  const showPulse = selectedPin === null || isSelected;
                   const pinCopy = t.vista.masterplan.pins[pin.id];
                   if (!pinCopy) return null;
 
@@ -262,27 +298,30 @@ export function MasterplanSection() {
                       initial={{ opacity: 0, scale: 0.7 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.7 }}
-                      transition={{ duration: 0.28, ease: EASES.editorialBezier }}
+                      transition={{ duration: 0.26, ease: EASES.editorialBezier }}
                       style={{ left: `${pin.x}%`, top: `${pin.y}%` }}
                       className={`absolute -translate-x-1/2 -translate-y-1/2 ${
-                        isSelected ? 'z-50' : 'z-10'
+                        isSelected ? 'z-50' : isHovered ? 'z-30' : 'z-10'
                       }`}
                       onMouseEnter={() => setHoveredId(pin.id)}
-                      onMouseLeave={() => setHoveredId(null)}
+                      onMouseLeave={() => setHoveredId((prev) => (prev === pin.id ? null : prev))}
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <button
                         type="button"
-                        onClick={() => setSelectedId((prev) => (prev === pin.id ? null : pin.id))}
+                        onClick={() => handlePinClick(pin.id)}
                         aria-label={`${pinCopy.title} — ${pinCopy.categoryLabel}`}
                         aria-expanded={isSelected}
                         className="group relative flex h-8 w-8 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#DBD6CC] sm:h-9 sm:w-9"
                       >
-                        <span
-                          aria-hidden="true"
-                          className={`animate-pin-radar pointer-events-none absolute inset-1 rounded-full ${
-                            isSelected ? 'bg-[#8294A4]/80' : 'bg-[#DBD6CC]/65'
-                          }`}
-                        />
+                        {showPulse && (
+                          <span
+                            aria-hidden="true"
+                            className={`animate-pin-radar pointer-events-none absolute inset-1 rounded-full ${
+                              isSelected ? 'bg-[#8294A4]/80' : 'bg-[#DBD6CC]/62'
+                            }`}
+                          />
+                        )}
 
                         <span
                           className={`relative flex h-6 w-6 items-center justify-center rounded-full border text-[9px] font-bold tracking-tight transition-[transform,background-color,color,border-color] duration-300 sm:h-7 sm:w-7 sm:text-[10px] ${
@@ -295,38 +334,55 @@ export function MasterplanSection() {
                         </span>
                       </button>
 
-                      {/* Desktop Floating Minimalist Card (high contrast & z-50 above all sibling pins) */}
+                      {/* Minimal Desktop Hover Tooltip (short name only) */}
                       <AnimatePresence>
-                        {isSelected && activeCopy && (
+                        {isHovered && (
                           <motion.div
-                            key={pin.id}
+                            key={`tip-${pin.id}`}
+                            initial={{ opacity: 0, y: 4, scale: 0.96 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 2, scale: 0.96 }}
+                            transition={{ duration: 0.16, ease: EASES.editorialBezier }}
+                            className="pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 z-40 hidden -translate-x-1/2 whitespace-nowrap rounded-full border border-[#DBD6CC]/25 bg-[#4A3C35]/95 px-3 py-1 text-[11px] font-medium tracking-wide text-[#DBD6CC] shadow-[0_8px_20px_rgba(74,60,53,0.34)] md:block"
+                          >
+                            {pinCopy.title}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      {/* Desktop Click Detail Card */}
+                      <AnimatePresence>
+                        {isSelected && selectedCopy && (
+                          <motion.div
+                            key={`card-${pin.id}`}
                             initial={{ opacity: 0, y: 8, scale: 0.96 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                            transition={{ duration: 0.28, ease: EASES.editorialBezier }}
+                            transition={{ duration: 0.26, ease: EASES.editorialBezier }}
+                            onClick={(e) => e.stopPropagation()}
                             className={`doral-glass pointer-events-auto absolute z-50 hidden w-72 border border-[#4A3C35]/28 bg-[#DBD6CC] text-left text-[#4A3C35] shadow-[0_24px_56px_rgba(74,60,53,0.36)] md:block ${desktopCardPosition}`}
                           >
                             {pin.image && (
                               <div className="relative h-32 w-full overflow-hidden bg-[#4A3C35]/12">
                                 <SmartImage
                                   src={pin.image}
-                                  alt={activeCopy.title}
+                                  alt={selectedCopy.title}
                                   className="h-full w-full object-cover"
                                 />
                                 <span className="doral-glass-soft absolute left-3 top-3 bg-[#4A3C35]/92 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#DBD6CC]">
-                                  {activeCopy.categoryLabel}
+                                  {selectedCopy.categoryLabel}
                                 </span>
                               </div>
                             )}
                             <div className="p-4">
                               {!pin.image && (
                                 <span className="inline-block text-[9px] font-semibold uppercase tracking-[0.22em] text-[#4A3C35]/75">
-                                  {activeCopy.categoryLabel}
+                                  {selectedCopy.categoryLabel}
                                 </span>
                               )}
                               <div className="mt-1 flex items-start justify-between gap-2">
                                 <h3 className="font-[var(--font-editorial)] text-2xl font-medium leading-tight text-[#4A3C35]">
-                                  {activeCopy.title}
+                                  {selectedCopy.title}
                                 </h3>
                                 <button
                                   type="button"
@@ -336,17 +392,17 @@ export function MasterplanSection() {
                                     setHoveredId(null);
                                   }}
                                   aria-label={lang === 'es' ? 'Cerrar ficha' : 'Close card'}
-                                  className="p-0.5 text-[#4A3C35]/70 transition-colors hover:text-[#4A3C35]"
+                                  className="rounded-full p-1 text-[#4A3C35]/72 transition-colors hover:bg-[#4A3C35]/10 hover:text-[#4A3C35]"
                                 >
-                                  <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                  <X className="h-4 w-4" strokeWidth={1.5} />
                                 </button>
                               </div>
                               <p className="mt-2 text-xs leading-relaxed text-[#4A3C35]/92">
-                                {activeCopy.description}
+                                {selectedCopy.description}
                               </p>
                               <div className="mt-3 flex items-center gap-1.5 border-t border-[#8A8074]/30 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4A3C35]/80">
                                 <MapPin className="h-3 w-3 shrink-0 text-[#4A3C35]" strokeWidth={1.5} />
-                                <span>{activeCopy.highlight}</span>
+                                <span>{selectedCopy.highlight}</span>
                               </div>
                             </div>
                           </motion.div>
@@ -359,80 +415,64 @@ export function MasterplanSection() {
           </div>
         </div>
 
-        {/* Mobile Docked Detail Sheet */}
+        {/* Mobile Docked Detail Sheet (only open after tap) */}
         <AnimatePresence mode="wait">
-          {showPins && activePin && activeCopy && (
+          {isImplantacion && selectedPin && selectedCopy && (
             <motion.div
-              key={activePin.id}
+              key={selectedPin.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.28, ease: EASES.editorialBezier }}
-              className="mt-4 overflow-hidden border border-[#8A8074]/35 bg-[#9EA3A6]/20 shadow-[0_12px_30px_rgba(74,60,53,0.12)] md:hidden"
+              transition={{ duration: 0.26, ease: EASES.editorialBezier }}
+              className="mt-4 overflow-hidden border border-[#8A8074]/35 bg-[#DBD6CC] shadow-[0_12px_30px_rgba(74,60,53,0.14)] md:hidden"
             >
-              {activePin.image && (
-                <div className="h-44 w-full overflow-hidden">
+              {selectedPin.image && (
+                <div className="relative h-44 w-full overflow-hidden">
                   <SmartImage
-                    src={activePin.image}
-                    alt={activeCopy.title}
+                    src={selectedPin.image}
+                    alt={selectedCopy.title}
                     className="h-full w-full object-cover"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    aria-label={lang === 'es' ? 'Cerrar ficha' : 'Close card'}
+                    className="doral-glass-soft absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#DBD6CC]/35 bg-[#4A3C35]/85 text-[#DBD6CC]"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.5} />
+                  </button>
                 </div>
               )}
               <div className="p-5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-start justify-between gap-2">
                   <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8A8074]">
-                    {activePin.code} · {activeCopy.categoryLabel}
+                    {selectedPin.code} · {selectedCopy.categoryLabel}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4A3C35]/75">
-                    {activeCopy.highlight}
-                  </span>
+                  {!selectedPin.image && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(null)}
+                      aria-label={lang === 'es' ? 'Cerrar ficha' : 'Close card'}
+                      className="rounded-full p-1 text-[#4A3C35]/72 transition-colors hover:text-[#4A3C35]"
+                    >
+                      <X className="h-4 w-4" strokeWidth={1.5} />
+                    </button>
+                  )}
                 </div>
                 <h3 className="mt-1.5 font-[var(--font-editorial)] text-2xl font-medium text-[#4A3C35]">
-                  {activeCopy.title}
+                  {selectedCopy.title}
                 </h3>
                 <p className="mt-2 text-xs leading-relaxed text-[#4A3C35]/84">
-                  {activeCopy.description}
+                  {selectedCopy.description}
                 </p>
+                <div className="mt-3 flex items-center gap-1.5 border-t border-[#8A8074]/25 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4A3C35]/78">
+                  <MapPin className="h-3 w-3 shrink-0 text-[#8294A4]" strokeWidth={1.5} />
+                  <span>{selectedCopy.highlight}</span>
+                </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Executive Quick-Select Zone Ledger */}
-        <div className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          {visiblePins.map((pin) => {
-            const copy = t.vista.masterplan.pins[pin.id];
-            if (!copy) return null;
-            const isSelected = showPins && activePin?.id === pin.id;
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => {
-                  setShowPins(true);
-                  setSelectedId(pin.id);
-                }}
-                className={`flex items-center gap-2 border px-3 py-2.5 text-left transition-[background-color,border-color,color] duration-200 ${
-                  isSelected
-                    ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
-                    : 'border-[#8A8074]/32 bg-[#9EA3A6]/18 text-[#4A3C35]/85 hover:border-[#8294A4] hover:bg-[#8294A4]/20'
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-bold tabular-nums ${
-                    isSelected ? 'text-[#DBD6CC]' : 'text-[#4A3C35]/70'
-                  }`}
-                >
-                  {pin.code}
-                </span>
-                <span className="truncate text-[11px] font-medium tracking-wide">
-                  {copy.title}
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </div>
     </section>
   );

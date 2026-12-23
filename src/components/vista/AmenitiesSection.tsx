@@ -1,8 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Flame, Sun, Sunset, Trees, Trophy } from 'lucide-react';
+import { useLayoutEffect, useRef } from 'react';
+import { ArrowRight, Flame, Trees, Trophy } from 'lucide-react';
 import { ASSETS } from '../../lib/assets';
-import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
+import { gsap, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
 import { MaskLines, PalmShadow, ParallaxFrame, RevealBlock } from '../ui/MaskReveal';
 import { SmartImage } from '../ui/SmartImage';
@@ -22,12 +21,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
   const { t } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [porteriaMode, setPorteriaMode] = useState<'day' | 'dusk'>('day');
   const { editorialItems } = t.vista.amenities;
-
-  const hasPorteriaSunset = Boolean(ASSETS.porteriaSunset);
-  const activePorteriaImg =
-    porteriaMode === 'dusk' && ASSETS.porteriaSunset ? ASSETS.porteriaSunset : ASSETS.porteria;
 
   useLayoutEffect(() => {
     const root = sectionRef.current;
@@ -239,29 +233,15 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
         </div>
       </div>
 
-      {/* 04 — PORTERÍA MONUMENTAL (Full-Bleed Panoramic Cut + Day/Sunset Toggle) */}
+      {/* 04 — PORTERÍA MONUMENTAL (Full-Bleed Panoramic Cut — Fixed Golden Hour) */}
       <div className="relative z-10 pb-24 sm:pb-32">
         <div className="relative h-[68dvh] min-h-[440px] w-full overflow-clip bg-[#4A3C35]">
           <ParallaxFrame className="h-full w-full" scale={1.16} travelDesktop={11}>
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={porteriaMode}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: reducedMotion ? 0.15 : 0.52,
-                  ease: EASES.editorialBezier,
-                }}
-                className="absolute inset-0"
-              >
-                <SmartImage
-                  src={activePorteriaImg}
-                  alt={editorialItems.porteria.title}
-                  className="h-full w-full object-cover object-center"
-                />
-              </motion.div>
-            </AnimatePresence>
+            <SmartImage
+              src={ASSETS.porteriaSunset}
+              alt={editorialItems.porteria.title}
+              className="h-full w-full object-cover object-center"
+            />
           </ParallaxFrame>
 
           <div
@@ -285,43 +265,6 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
                 {editorialItems.porteria.body}
               </p>
             </div>
-
-            {hasPorteriaSunset && (
-              <div
-                role="tablist"
-                aria-label={editorialItems.porteria.title}
-                className="doral-glass-soft inline-flex self-start rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/72 p-1 md:self-end"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={porteriaMode === 'day'}
-                  onClick={() => setPorteriaMode('day')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                    porteriaMode === 'day'
-                      ? 'bg-[#DBD6CC] text-[#4A3C35]'
-                      : 'text-[#DBD6CC]/80 hover:text-[#DBD6CC]'
-                  }`}
-                >
-                  <Sun className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>{editorialItems.porteria.dayLabel}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={porteriaMode === 'dusk'}
-                  onClick={() => setPorteriaMode('dusk')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-                    porteriaMode === 'dusk'
-                      ? 'bg-[#8294A4] text-[#4A3C35]'
-                      : 'text-[#DBD6CC]/80 hover:text-[#DBD6CC]'
-                  }`}
-                >
-                  <Sunset className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span>{editorialItems.porteria.duskLabel}</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

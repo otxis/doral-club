@@ -5,6 +5,7 @@ import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollCon
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { VistaView } from './views/VistaView';
+import { LotesView } from './views/LotesView';
 import { InterioresView } from './views/InterioresView';
 import { ContactoView } from './views/ContactoView';
 import { EASES, usePrefersReducedMotion } from './lib/motion';
@@ -85,6 +86,7 @@ function DoralExperience() {
             {activeView === 'vista' && (
               <VistaView preloaderDone={preloaderDone} onNavigate={handleSelectView} />
             )}
+            {activeView === 'lotes' && <LotesView onNavigate={handleSelectView} />}
             {activeView === 'interiores' && (
               <InterioresView onModalStateChange={setModalOpen} />
             )}

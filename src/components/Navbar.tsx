@@ -9,7 +9,7 @@ interface NavbarProps {
   hidden?: boolean;
 }
 
-const VIEWS: AppView[] = ['vista', 'interiores', 'contacto'];
+const VIEWS: AppView[] = ['vista', 'lotes', 'interiores', 'contacto'];
 
 export function Navbar({ activeView, onSelectView, hidden = false }: NavbarProps) {
   const { lang, setLang, t } = useLanguage();
@@ -23,25 +23,25 @@ export function Navbar({ activeView, onSelectView, hidden = false }: NavbarProps
         opacity: hidden ? 0 : 1,
       }}
       transition={{ duration: 0.45, ease: EASES.editorialBezier }}
-      className="pointer-events-none fixed inset-x-0 top-3.5 z-40 px-3 sm:top-5 sm:px-6"
+      className="pointer-events-none fixed inset-x-0 top-3.5 z-40 px-2 sm:top-5 sm:px-6"
     >
       <nav
         aria-label={t.nav.ariaMain}
-        className={`doral-glass pointer-events-auto mx-auto flex w-full max-w-3xl items-center justify-between gap-1 rounded-full border px-2 py-1.5 transition-[background-color,border-color,color] duration-500 sm:gap-4 sm:px-3.5 sm:py-2 ${
+        className={`doral-glass pointer-events-auto mx-auto flex w-full max-w-4xl items-center justify-between gap-1 rounded-full border px-1.5 py-1.5 transition-[background-color,border-color,color] duration-500 sm:gap-3 sm:px-3.5 sm:py-2 ${
           isDarkSurface
             ? 'border-[#DBD6CC]/20 bg-[#4A3C35]/84 text-[#DBD6CC] shadow-[0_14px_36px_rgba(74,60,53,0.42)]'
             : 'border-[#8A8074]/30 bg-[#DBD6CC]/90 text-[#4A3C35] shadow-[0_14px_36px_rgba(74,60,53,0.14)]'
         }`}
       >
-        {/* Left Subtle Wordmark (compact monogram on <640px for zero clipping at 360-390px) */}
+        {/* Left Subtle Wordmark (dot only on <420px, ED monogram on 420–639px, full name on >=640px) */}
         <button
           type="button"
           onClick={() => onSelectView('vista')}
-          className="group flex shrink-0 items-center gap-1.5 rounded-full px-1.5 py-1 text-left transition-opacity hover:opacity-80 sm:gap-2 sm:px-2.5 sm:py-1.5"
+          className="group flex shrink-0 items-center gap-1 rounded-full px-1.5 py-1 text-left transition-opacity hover:opacity-80 sm:gap-2 sm:px-2.5 sm:py-1.5"
           aria-label={t.brand.name}
         >
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#8294A4]" />
-          <span className="font-[var(--font-editorial)] text-sm font-semibold tracking-[0.04em] uppercase sm:hidden">
+          <span className="hidden font-[var(--font-editorial)] text-xs font-semibold tracking-[0.03em] uppercase min-[420px]:inline sm:hidden">
             ED
           </span>
           <span className="hidden font-[var(--font-editorial)] text-base font-semibold tracking-[0.06em] uppercase sm:inline">
@@ -56,7 +56,7 @@ export function Navbar({ activeView, onSelectView, hidden = false }: NavbarProps
           </span>
         </button>
 
-        {/* Center 3 Views */}
+        {/* Center 4 Views */}
         <div
           role="tablist"
           aria-label={t.nav.ariaMain}
@@ -73,7 +73,7 @@ export function Navbar({ activeView, onSelectView, hidden = false }: NavbarProps
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onSelectView(view)}
-                className={`relative shrink-0 rounded-full px-2.5 py-1.5 text-[10px] font-medium tracking-[0.08em] uppercase transition-colors sm:px-4 sm:py-2 sm:text-xs sm:tracking-[0.16em] ${
+                className={`relative shrink-0 rounded-full px-1.5 py-1.5 text-[9.5px] font-medium tracking-[0.03em] uppercase transition-colors min-[400px]:px-2 min-[400px]:text-[10px] sm:px-3.5 sm:py-2 sm:text-xs sm:tracking-[0.15em] ${
                   isActive
                     ? isDarkSurface
                       ? 'text-[#4A3C35]'

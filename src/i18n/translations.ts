@@ -1,5 +1,5 @@
 export type Language = 'es' | 'en';
-export type AppView = 'vista' | 'interiores' | 'contacto';
+export type AppView = 'vista' | 'lotes' | 'interiores' | 'contacto';
 
 export interface MasterplanPinCopy {
   title: string;
@@ -17,6 +17,7 @@ export interface TranslationSchema {
   };
   nav: {
     vista: string;
+    lotes: string;
     interiores: string;
     contacto: string;
     ariaMain: string;
@@ -77,15 +78,11 @@ export interface TranslationSchema {
       titleLines: [string, string];
       lead: string;
       hint: string;
+      exploreCue: string;
       layersLabel: string;
       layers: {
         base: string;
         stages: string;
-        lots: string;
-      };
-      pinsToggle: {
-        show: string;
-        hide: string;
       };
       filters: {
         all: string;
@@ -142,8 +139,6 @@ export interface TranslationSchema {
           eyebrow: string;
           title: string;
           body: string;
-          dayLabel: string;
-          duskLabel: string;
         };
       };
       openAirTitle: string;
@@ -158,6 +153,49 @@ export interface TranslationSchema {
       nextPortalEyebrow: string;
       nextPortalTitle: string;
       nextPortalCta: string;
+    };
+  };
+  lotes: {
+    eyebrow: string;
+    titleLines: [string, string];
+    lead: string;
+    map: {
+      eyebrow: string;
+      title: string;
+      zoomIn: string;
+      zoomOut: string;
+      zoomReset: string;
+      panHint: string;
+    };
+    controls: {
+      searchPlaceholder: string;
+      searchLabel: string;
+      clearSearch: string;
+      allBlocks: string;
+      blockPrefix: string;
+      blockLabel: string;
+    };
+    summary: {
+      allTitle: string;
+      lotsLabel: string;
+      totalAreaLabel: string;
+      rangeLabel: string;
+      planNote: string;
+      showingCount: string;
+    };
+    table: {
+      lotCol: string;
+      blockCol: string;
+      areaCol: string;
+      emptyTitle: string;
+      emptyBody: string;
+      showAllBlocksCta: string;
+    };
+    cta: {
+      eyebrow: string;
+      title: string;
+      contactButton: string;
+      interiorsButton: string;
     };
   };
   interiores: {
@@ -307,6 +345,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     nav: {
       vista: 'Vista',
+      lotes: 'Lotes',
       interiores: 'Interiores',
       contacto: 'Contacto',
       ariaMain: 'Navegación principal',
@@ -427,16 +466,12 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         eyebrow: 'Masterplan Interactivo',
         titleLines: ['Cada espacio trazado', 'con precisión bioclimática'],
         lead: 'Explore la implantación cenital del conjunto. Seleccione o pase sobre los marcadores para conocer el club social, las zonas recreativas y la distribución de etapas.',
-        hint: 'Toque o pase el cursor sobre cada pin para abrir su ficha',
+        hint: 'Toque o pase el cursor sobre cada pin para explorar',
+        exploreCue: 'Toca un punto para explorar',
         layersLabel: 'Capas del Masterplan',
         layers: {
           base: 'Implantación',
           stages: 'Etapas 1–4',
-          lots: '147 Lotes',
-        },
-        pinsToggle: {
-          show: 'Mostrar pins',
-          hide: 'Ocultar pins',
         },
         filters: {
           all: 'Todo el Conjunto',
@@ -583,8 +618,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Llegada & Respaldo',
             title: 'Portería Monumental',
             body: 'El umbral del conjunto recibe con muros de piedra rústica, cubierta flotante en madera y control de acceso permanente para la tranquilidad de residentes e invitados.',
-            dayLabel: 'Día',
-            duskLabel: 'Atardecer',
           },
         },
         openAirEyebrow: 'Amenidades Complementarias al Aire Libre',
@@ -615,6 +648,49 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         nextPortalEyebrow: 'Siguiente Capítulo',
         nextPortalTitle: 'Descubra las tres tipologías residenciales por dentro',
         nextPortalCta: 'Ir a Interiores',
+      },
+    },
+    lotes: {
+      eyebrow: 'Cuadro General de Lotes',
+      titleLines: ['147 lotes organizados', 'en 13 manzanas (A–M)'],
+      lead: 'Explore el plano cenital numerado con zoom interactivo, filtre por manzana y consulte el área exacta de cada lote según el cuadro oficial del masterplan.',
+      map: {
+        eyebrow: 'Plano Cenital Numerado',
+        title: 'Ubicación de lotes 1 al 147',
+        zoomIn: 'Acercar',
+        zoomOut: 'Alejar',
+        zoomReset: 'Restablecer',
+        panHint: 'Use los controles de zoom o doble clic para acercar · Arrastre para recorrer el plano',
+      },
+      controls: {
+        searchPlaceholder: 'Buscar lote (ej. 45)',
+        searchLabel: 'Buscar por número de lote',
+        clearSearch: 'Limpiar búsqueda',
+        allBlocks: 'Todas',
+        blockPrefix: 'Mz.',
+        blockLabel: 'Manzana',
+      },
+      summary: {
+        allTitle: 'Todas las manzanas (A–M)',
+        lotsLabel: 'Lotes',
+        totalAreaLabel: 'Área total en plano',
+        rangeLabel: 'Rango de áreas',
+        planNote: 'El área total de cada manzana se transcribió del cuadro general del plano.',
+        showingCount: 'Mostrando',
+      },
+      table: {
+        lotCol: 'Lote',
+        blockCol: 'Manzana',
+        areaCol: 'Área (m²)',
+        emptyTitle: 'Sin lotes en este filtro',
+        emptyBody: 'No se encontró ese número de lote dentro de la manzana seleccionada.',
+        showAllBlocksCta: 'Ver en todas las manzanas',
+      },
+      cta: {
+        eyebrow: 'Asesoría de Disponibilidad',
+        title: '¿Le interesa un lote o manzana específica?',
+        contactButton: 'Ir a Contacto',
+        interiorsButton: 'Ver Interiores',
       },
     },
     interiores: {
@@ -851,6 +927,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     },
     nav: {
       vista: 'Overview',
+      lotes: 'Lots',
       interiores: 'Interiors',
       contacto: 'Contact',
       ariaMain: 'Main navigation',
@@ -971,16 +1048,12 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         eyebrow: 'Interactive Masterplan',
         titleLines: ['Every zone plotted', 'with bioclimatic intent'],
         lead: 'Explore the top-down masterplan of the estate. Click or hover over the pulsing markers to inspect the clubhouse, recreation zones, residential phases, and future reserve.',
-        hint: 'Click or hover any marker to inspect its architectural card',
+        hint: 'Click or hover any pin to explore',
+        exploreCue: 'Tap a pin to explore',
         layersLabel: 'Masterplan Layers',
         layers: {
           base: 'Site Plan',
           stages: 'Stages 1–4',
-          lots: '147 Lots',
-        },
-        pinsToggle: {
-          show: 'Show pins',
-          hide: 'Hide pins',
         },
         filters: {
           all: 'Full Estate',
@@ -1127,8 +1200,6 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Arrival & Peace of Mind',
             title: 'Monumental Gatehouse',
             body: 'Textured natural stone walls, floating timber canopy, and round-the-clock access control frame every arrival into the club.',
-            dayLabel: 'Daylight',
-            duskLabel: 'Golden Hour',
           },
         },
         openAirEyebrow: 'Open-Air Complementary Amenities',
@@ -1159,6 +1230,49 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         nextPortalEyebrow: 'Next Chapter',
         nextPortalTitle: 'Step inside our three architectural residence typologies',
         nextPortalCta: 'Explore Interiors',
+      },
+    },
+    lotes: {
+      eyebrow: 'Master Lot Schedule',
+      titleLines: ['147 lots arranged', 'across 13 blocks (A–M)'],
+      lead: 'Inspect the numbered top-down plan with interactive zoom, filter by block, and review the exact lot area transcribed from the official masterplan schedule.',
+      map: {
+        eyebrow: 'Numbered Top-Down Plan',
+        title: 'Location of lots 1 to 147',
+        zoomIn: 'Zoom in',
+        zoomOut: 'Zoom out',
+        zoomReset: 'Reset',
+        panHint: 'Use zoom controls or double-click to zoom · Drag to pan across the plan',
+      },
+      controls: {
+        searchPlaceholder: 'Search lot (e.g. 45)',
+        searchLabel: 'Search by lot number',
+        clearSearch: 'Clear search',
+        allBlocks: 'All',
+        blockPrefix: 'Blk.',
+        blockLabel: 'Block',
+      },
+      summary: {
+        allTitle: 'All blocks (A–M)',
+        lotsLabel: 'Lots',
+        totalAreaLabel: 'Total area in plan',
+        rangeLabel: 'Area range',
+        planNote: 'Total area per block is transcribed from the masterplan schedule.',
+        showingCount: 'Showing',
+      },
+      table: {
+        lotCol: 'Lot',
+        blockCol: 'Block',
+        areaCol: 'Area (m²)',
+        emptyTitle: 'No lots match this filter',
+        emptyBody: 'That lot number was not found within the selected block.',
+        showAllBlocksCta: 'Search across all blocks',
+      },
+      cta: {
+        eyebrow: 'Availability Advisory',
+        title: 'Interested in a specific lot or block?',
+        contactButton: 'Go to Contact',
+        interiorsButton: 'View Interiors',
       },
     },
     interiores: {
