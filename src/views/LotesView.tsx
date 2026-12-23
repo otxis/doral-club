@@ -21,6 +21,11 @@ import {
   type BlockId,
   type LotRecord,
 } from '../data/lots';
+import {
+  LOT_COORDINATES,
+  LOT_MAP_HEIGHT,
+  LOT_MAP_WIDTH,
+} from '../data/lotCoordinates';
 import type { AppView } from '../i18n/translations';
 import { MaskLines, PalmShadow } from '../components/ui/MaskReveal';
 import { SmartImage } from '../components/ui/SmartImage';
@@ -36,6 +41,8 @@ export function LotesView({ onNavigate }: LotesViewProps) {
   const { lang, t } = useLanguage();
   const [selectedBlock, setSelectedBlock] = useState<'all' | BlockId>('all');
   const [hoveredBlock, setHoveredBlock] = useState<BlockId | null>(null);
+  const [hoveredLot, setHoveredLot] = useState<LotRecord | null>(null);
+  const [pinnedLot, setPinnedLot] = useState<LotRecord | null>(null);
   const [activeLot, setActiveLot] = useState<LotRecord | null>(null);
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_LOTS);
@@ -96,31 +103,40 @@ export function LotesView({ onNavigate }: LotesViewProps) {
   );
   const remainingCount = Math.max(0, filteredLots.length - displayedLots.length);
 
+  const matchingLotNumbers = useMemo(
+    () => new Set(filteredLots.map((lot) => lot.number)),
+    [filteredLots]
+  );
+
   // Floating selection card data (Lote, Manzana, Área en m² — no prices or quote buttons)
   const floatingCardData = useMemo(() => {
+    const focusLot = hoveredLot ?? pinnedLot ?? activeLot;
+    if (focusLot) {
+      return {
+        lotValue: `${t.lotes.floatingCard.lotLabel} ${String(focusLot.number).padStart(3, '0')}`,
+        blockValue: `${t.lotes.controls.blockLabel} ${focusLot.block}`,
+        areaValue: `${formatArea(focusLot.area)} m²`,
+        canClose: Boolean(pinnedLot && focusLot.number === pinnedLot.number && !hoveredLot),
+      };
+    }
+
     if (hoveredBlock) {
       const summary = BLOCK_SUMMARY_MAP[hoveredBlock];
       return {
         lotValue: `${summary.lotCount} ${t.lotes.summary.lotsLabel.toLowerCase()}`,
         blockValue: `${t.lotes.controls.blockLabel} ${hoveredBlock}`,
         areaValue: `${formatArea(summary.planArea, 2)} m²`,
-      };
-    }
-
-    if (activeLot) {
-      return {
-        lotValue: String(activeLot.number).padStart(3, '0'),
-        blockValue: `${t.lotes.controls.blockLabel} ${activeLot.block}`,
-        areaValue: `${formatArea(activeLot.area)} m²`,
+        canClose: false,
       };
     }
 
     if (normalizedQuery && filteredLots.length === 1) {
       const lot = filteredLots[0];
       return {
-        lotValue: String(lot.number).padStart(3, '0'),
+        lotValue: `${t.lotes.floatingCard.lotLabel} ${String(lot.number).padStart(3, '0')}`,
         blockValue: `${t.lotes.controls.blockLabel} ${lot.block}`,
         areaValue: `${formatArea(lot.area)} m²`,
+        canClose: false,
       };
     }
 
@@ -130,17 +146,21 @@ export function LotesView({ onNavigate }: LotesViewProps) {
         lotValue: `${summary.lotCount} ${t.lotes.summary.lotsLabel.toLowerCase()}`,
         blockValue: `${t.lotes.controls.blockLabel} ${selectedBlock}`,
         areaValue: `${formatArea(summary.planArea, 2)} m²`,
+        canClose: false,
       };
     }
 
     return null;
   }, [
-    hoveredBlock,
+    hoveredLot,
+    pinnedLot,
     activeLot,
+    hoveredBlock,
     normalizedQuery,
     filteredLots,
     selectedBlock,
     t.lotes.controls.blockLabel,
+    t.lotes.floatingCard.lotLabel,
     t.lotes.summary.lotsLabel,
     locale,
   ]);
@@ -206,6 +226,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
   const handleSelectBlock = (block: 'all' | BlockId) => {
     setSelectedBlock(block);
     setActiveLot(null);
+    setPinnedLot(null);
     if (block === 'all') {
       setVisibleCount(INITIAL_VISIBLE_LOTS);
     }
@@ -241,18 +262,21 @@ export function LotesView({ onNavigate }: LotesViewProps) {
       {/* 2. Full-Width Protagonist Numbered Map (1–147) */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-6 md:px-8">
         <div className="relative h-[50dvh] min-h-[300px] w-full overflow-hidden border border-[#8A8074]/35 bg-[#DBD6CC] shadow-[0_22px_58px_rgba(74,60,53,0.12)] sm:h-[60dvh] lg:h-[66dvh] lg:min-h-[520px]">
-          {/* Interactive Zoom/Pan Stage */}
+          {/* Interactive Zoom/Pan Stage with Pixel-Locked 147-Lot Hotspots */}
           <div
             onDoubleClick={() => {
               if (zoom > 1) resetZoom();
               else setZoom(2);
             }}
+            onClick={() => {
+              if (pinnedLot) setPinnedLot(null);
+            }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            className={`h-full w-full select-none ${
-              zoom > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+            className={`flex h-full w-full items-center justify-center select-none ${
+              zoom > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-default'
             }`}
           >
             <div
@@ -264,18 +288,71 @@ export function LotesView({ onNavigate }: LotesViewProps) {
               }}
               className="flex h-full w-full items-center justify-center will-change-transform"
             >
-              <SmartImage
-                src={lotsMapSrc}
-                alt={t.lotes.map.title}
-                priority
-                draggable={false}
-                className="h-full w-full object-contain"
-              />
+              {/* Shared aspect-ratio box guarantees zero hotspot drift across any width or zoom */}
+              <div
+                style={{ aspectRatio: `${LOT_MAP_WIDTH} / ${LOT_MAP_HEIGHT}` }}
+                className="relative max-h-full w-full"
+              >
+                <SmartImage
+                  src={lotsMapSrc}
+                  alt={t.lotes.map.title}
+                  priority
+                  draggable={false}
+                  className="h-full w-full object-fill"
+                />
+
+                {/* 147 Interactive Lot Hotspots */}
+                <div className="pointer-events-none absolute inset-0">
+                  {LOTS_DATA.map((lot) => {
+                    const coord = LOT_COORDINATES[lot.number];
+                    if (!coord) return null;
+                    const isHovered = hoveredLot?.number === lot.number;
+                    const isPinned = pinnedLot?.number === lot.number;
+                    const isRowActive = activeLot?.number === lot.number;
+                    const isMatch = matchingLotNumbers.has(lot.number);
+                    const isEmphasized = isHovered || isPinned || isRowActive;
+                    const isDimmed = isFiltered && !isMatch && !isEmphasized;
+
+                    return (
+                      <button
+                        key={lot.number}
+                        type="button"
+                        onMouseEnter={() => setHoveredLot(lot)}
+                        onMouseLeave={() =>
+                          setHoveredLot((prev) => (prev?.number === lot.number ? null : prev))
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPinnedLot((prev) => (prev?.number === lot.number ? null : lot));
+                          setActiveLot(lot);
+                        }}
+                        aria-label={`${t.lotes.floatingCard.lotLabel} ${String(lot.number).padStart(3, '0')} · ${t.lotes.controls.blockLabel} ${lot.block} · ${formatArea(lot.area)} m²`}
+                        style={{
+                          left: `${coord.x}%`,
+                          top: `${coord.y}%`,
+                        }}
+                        className={`pointer-events-auto absolute h-[4.4%] w-[1.75%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-[background-color,box-shadow,transform,opacity] duration-150 focus-visible:outline-none ${
+                          isEmphasized
+                            ? 'z-20 scale-125 bg-[#8294A4]/32 shadow-[0_0_0_2px_#DBD6CC,0_0_0_4px_#8294A4]'
+                            : isFiltered && isMatch
+                              ? 'z-10 bg-[#8294A4]/20 shadow-[0_0_0_1.5px_#DBD6CC,0_0_0_2.5px_#8294A4]'
+                              : isDimmed
+                                ? 'bg-[#4A3C35]/48 opacity-90'
+                                : 'bg-transparent hover:bg-[#8294A4]/28 hover:shadow-[0_0_0_1.5px_#DBD6CC]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Floating Zoom Controls (Top-Right) */}
-          <div className="doral-glass-soft absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/90 px-2 py-1 text-[#DBD6CC] sm:right-4 sm:top-4">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="doral-glass-soft absolute right-3 top-3 z-20 flex items-center gap-1 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/90 px-2 py-1 text-[#DBD6CC] sm:right-4 sm:top-4"
+          >
             <button
               type="button"
               onClick={() => adjustZoom(-0.5)}
@@ -302,7 +379,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
               onClick={resetZoom}
               disabled={zoom <= 1 && pan.x === 0 && pan.y === 0}
               aria-label={t.lotes.map.zoomReset}
-              className="ml-0.5 rounded-full border-l border-[#9EA3A6]/35 pl-2 pr-1 text-[#DBD6CC]/82 transition-colors hover:text-[#8294A4] disabled:opacity-35"
+              className="ml-0.5 rounded-full border-l border-[#9EA3A6]/35 p-1.5 pl-2 text-[#DBD6CC]/82 transition-colors hover:text-[#8294A4] disabled:opacity-35"
             >
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
             </button>
@@ -316,8 +393,9 @@ export function LotesView({ onNavigate }: LotesViewProps) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.22, ease: EASES.editorialBezier }}
-                className="doral-glass pointer-events-none absolute bottom-3 left-3 z-20 hidden rounded-sm border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-5 py-3.5 text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.18)] sm:bottom-4 sm:left-4 sm:block"
+                transition={{ duration: 0.2, ease: EASES.editorialBezier }}
+                onClick={(e) => e.stopPropagation()}
+                className="doral-glass absolute bottom-3 left-3 z-20 hidden rounded-sm border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-5 py-3.5 text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.18)] sm:bottom-4 sm:left-4 sm:block"
               >
                 <div className="flex items-center gap-6">
                   <div>
@@ -346,6 +424,19 @@ export function LotesView({ onNavigate }: LotesViewProps) {
                       {floatingCardData.areaValue}
                     </p>
                   </div>
+                  {floatingCardData.canClose && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPinnedLot(null);
+                        setActiveLot(null);
+                      }}
+                      aria-label={lang === 'es' ? 'Cerrar ficha' : 'Close card'}
+                      className="rounded-full p-1 text-[#4A3C35]/70 transition-colors hover:bg-[#4A3C35]/10 hover:text-[#4A3C35]"
+                    >
+                      <X className="h-4 w-4" strokeWidth={1.5} />
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -361,7 +452,7 @@ export function LotesView({ onNavigate }: LotesViewProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 4 }}
               transition={{ duration: 0.2, ease: EASES.editorialBezier }}
-              className="mt-2.5 flex items-center justify-between gap-3 border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-4 py-2.5 text-[#4A3C35] sm:hidden"
+              className="mt-2.5 flex items-center justify-between gap-2 border border-[#8A8074]/40 bg-[#DBD6CC]/95 px-4 py-2.5 text-[#4A3C35] sm:hidden"
             >
               <div>
                 <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#8A8074]">
@@ -387,6 +478,19 @@ export function LotesView({ onNavigate }: LotesViewProps) {
                   {floatingCardData.areaValue}
                 </p>
               </div>
+              {floatingCardData.canClose && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinnedLot(null);
+                    setActiveLot(null);
+                  }}
+                  aria-label={lang === 'es' ? 'Cerrar ficha' : 'Close card'}
+                  className="ml-1 rounded-full p-1 text-[#4A3C35]/70 transition-colors hover:bg-[#4A3C35]/10 hover:text-[#4A3C35]"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
