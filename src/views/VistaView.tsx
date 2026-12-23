@@ -19,17 +19,40 @@ export function VistaView({ preloaderDone, onNavigate }: VistaViewProps) {
   const vistaRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const refreshId = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 180);
+    const root = vistaRef.current;
+    if (!root) return;
+
+    let isMounted = true;
+    let refreshTimer: number | null = null;
+
+    const scheduleRefresh = (delay = 160) => {
+      if (!isMounted) return;
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        if (isMounted) {
+          ScrollTrigger.refresh();
+        }
+      }, delay);
+    };
+
+    scheduleRefresh(180);
 
     const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
     fontsReady.then(() => {
-      ScrollTrigger.refresh();
+      if (isMounted) scheduleRefresh(80);
     });
 
+    const onImgLoad = () => scheduleRefresh(180);
+    const pendingImgs = Array.from(root.querySelectorAll<HTMLImageElement>('img')).filter(
+      (img) => !img.complete && img.loading !== 'lazy'
+    );
+    pendingImgs.forEach((img) => img.addEventListener('load', onImgLoad, { once: true }));
+
     return () => {
-      window.clearTimeout(refreshId);
+      isMounted = false;
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      pendingImgs.forEach((img) => img.removeEventListener('load', onImgLoad));
     };
   }, [preloaderDone]);
 

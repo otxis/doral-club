@@ -180,7 +180,7 @@ export function ContactoView({ onNavigate }: ContactoViewProps) {
                   href={blocks.lines.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-[#8294A4] bg-[#8294A4] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#4A3C35] transition-all duration-300 hover:border-[#DBD6CC] hover:bg-[#DBD6CC] hover:text-[#4A3C35]"
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-[#8294A4] bg-[#8294A4] px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#4A3C35] transition-colors duration-300 hover:border-[#DBD6CC] hover:bg-[#DBD6CC] hover:text-[#4A3C35]"
                 >
                   <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
                   <span>{blocks.lines.whatsappCta}</span>
@@ -219,7 +219,7 @@ export function ContactoView({ onNavigate }: ContactoViewProps) {
                   <a
                     href={dossier.url}
                     download={dossier.filename}
-                    className="group inline-flex items-center gap-3 rounded-full border border-[#DBD6CC]/40 bg-[#DBD6CC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#4A3C35] transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
+                    className="group inline-flex items-center gap-3 rounded-full border border-[#DBD6CC]/40 bg-[#DBD6CC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#4A3C35] transition-colors duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
                   >
                     <Download className="h-4 w-4" strokeWidth={1.5} />
                     <span>{blocks.dossier.downloadReadyCta}</span>
@@ -228,7 +228,7 @@ export function ContactoView({ onNavigate }: ContactoViewProps) {
                   <button
                     type="button"
                     onClick={() => setShowDossierNote((prev) => !prev)}
-                    className="group inline-flex items-center gap-3 rounded-full border border-[#8294A4]/75 bg-[#8294A4]/18 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#DBD6CC] transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
+                    className="group inline-flex items-center gap-3 rounded-full border border-[#8294A4]/75 bg-[#8294A4]/18 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#DBD6CC] transition-colors duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
                   >
                     <Download className="h-4 w-4" strokeWidth={1.5} />
                     <span>{blocks.dossier.preparingCta}</span>
@@ -268,6 +268,7 @@ export function ContactoView({ onNavigate }: ContactoViewProps) {
                   src={ASSETS.logo}
                   alt={t.brand.name}
                   loading="lazy"
+                  decoding="async"
                   className="h-12 w-auto object-contain mix-blend-multiply"
                 />
               </div>

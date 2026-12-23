@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { ScrollTrigger, gsap, usePrefersReducedMotion } from '../lib/motion';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,59 +15,65 @@ export function ScrollTelemetry({ scopeRef }: ScrollTelemetryProps) {
   const [isLightInk, setIsLightInk] = useState(true);
   const [nearEnd, setNearEnd] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const scope = scopeRef.current;
     if (!scope || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      if (fillRef.current) {
-        gsap.fromTo(
-          fillRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: scope,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: true,
-              onUpdate: (self) => {
-                setNearEnd(self.progress >= 0.92);
-              },
-            },
-          }
-        );
-      }
+    const mm = gsap.matchMedia();
 
-      const sections = scope.querySelectorAll<HTMLElement>('[data-chapter-index]');
-      sections.forEach((section) => {
-        const idx = Number(section.dataset.chapterIndex || 0);
-        const light = section.dataset.telemetry === 'light';
-        const triggerEl =
-          section.parentElement?.classList.contains('pin-spacer')
+    // Only register telemetry ScrollTriggers on desktop where the sidebar is visible (lg:flex)
+    mm.add('(min-width: 1024px)', () => {
+      const ctx = gsap.context(() => {
+        if (fillRef.current) {
+          gsap.fromTo(
+            fillRef.current,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: scope,
+                start: 'top top',
+                end: 'bottom bottom',
+                scrub: true,
+                onUpdate: (self) => {
+                  setNearEnd(self.progress >= 0.92);
+                },
+              },
+            }
+          );
+        }
+
+        const sections = scope.querySelectorAll<HTMLElement>('[data-chapter-index]');
+        sections.forEach((section) => {
+          const idx = Number(section.dataset.chapterIndex || 0);
+          const light = section.dataset.telemetry === 'light';
+          const triggerEl = section.parentElement?.classList.contains('pin-spacer')
             ? section.parentElement
             : section;
 
-        ScrollTrigger.create({
-          trigger: triggerEl,
-          start: 'top center',
-          end: 'bottom center',
-          refreshPriority: -5,
-          invalidateOnRefresh: true,
-          onEnter: () => {
-            setActiveIndex(idx);
-            setIsLightInk(light);
-          },
-          onEnterBack: () => {
-            setActiveIndex(idx);
-            setIsLightInk(light);
-          },
+          ScrollTrigger.create({
+            trigger: triggerEl,
+            start: 'top center',
+            end: 'bottom center',
+            refreshPriority: -5,
+            invalidateOnRefresh: true,
+            onEnter: () => {
+              setActiveIndex(idx);
+              setIsLightInk(light);
+            },
+            onEnterBack: () => {
+              setActiveIndex(idx);
+              setIsLightInk(light);
+            },
+          });
         });
-      });
-    }, scope);
+      }, scope);
 
-    return () => ctx.revert();
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
   }, [scopeRef, reducedMotion]);
 
   const total = t.telemetry.chapters.length;

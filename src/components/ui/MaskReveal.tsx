@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from 'react';
-import { EASES, gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
 
 interface MaskLinesProps {
   lines: string[];
@@ -22,11 +22,13 @@ export function MaskLines({
 }: MaskLinesProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
+  const linesKey = lines.join('|');
 
-  useGSAP(
-    () => {
-      const root = containerRef.current;
-      if (!root) return;
+  useLayoutEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+
+    const ctx = gsap.context(() => {
       const inners = root.querySelectorAll('.split-line-inner');
       if (!inners.length) return;
 
@@ -37,18 +39,18 @@ export function MaskLines({
 
       if (immediate) {
         if (!ready) {
-          gsap.set(inners, { yPercent: 108, opacity: 0.01 });
+          gsap.set(inners, { yPercent: 112, opacity: 0.01 });
           return;
         }
         gsap.fromTo(
           inners,
-          { yPercent: 108, opacity: 0.01 },
+          { yPercent: 112, opacity: 0.01 },
           {
             yPercent: 0,
             opacity: 1,
-            duration: 0.95,
+            duration: 1.05,
             delay,
-            stagger: 0.08,
+            stagger: 0.12,
             ease: EASES.Out,
             clearProps: 'transform,opacity',
           }
@@ -58,25 +60,26 @@ export function MaskLines({
 
       gsap.fromTo(
         inners,
-        { yPercent: 108, opacity: 0.01 },
+        { yPercent: 112, opacity: 0.01 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.88,
+          duration: 1.02,
           delay,
-          stagger: 0.068,
+          stagger: 0.12,
           ease: EASES.Out,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: root,
-            start: 'top 86%',
+            start: 'top 80%',
             once: true,
           },
         }
       );
-    },
-    { scope: containerRef, dependencies: [lines.join('|'), ready, immediate, reducedMotion], revertOnUpdate: true }
-  );
+    }, root);
+
+    return () => ctx.revert();
+  }, [linesKey, ready, immediate, delay, reducedMotion]);
 
   return (
     <div ref={containerRef}>
@@ -87,6 +90,56 @@ export function MaskLines({
           </span>
         ))}
       </Tag>
+    </div>
+  );
+}
+
+interface RevealBlockProps {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}
+
+export function RevealBlock({
+  children,
+  className = '',
+  delay = 0,
+  y = 28,
+}: RevealBlockProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { y, opacity: 0.01 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.92,
+          delay,
+          ease: EASES.Out,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 82%',
+            once: true,
+          },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [delay, y, reducedMotion]);
+
+  return (
+    <div ref={ref} className={className}>
+      {children}
     </div>
   );
 }
@@ -102,42 +155,65 @@ interface ParallaxFrameProps {
 export function ParallaxFrame({
   children,
   className = '',
-  scale = 1.14,
-  travelDesktop = 7.5,
-  travelMobile = 4.2,
+  scale = 1.18,
+  travelDesktop = 11,
+  travelMobile = 3.5,
 }: ParallaxFrameProps) {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  useGSAP(
-    () => {
-      if (reducedMotion || !wrapperRef.current || !mediaRef.current) return;
-      const getTravel = () => (window.innerWidth < 900 ? travelMobile : travelDesktop);
+  useLayoutEffect(() => {
+    const wrapper = wrapperRef.current;
+    const media = mediaRef.current;
+    if (reducedMotion || !wrapper || !media) return;
 
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
       gsap.fromTo(
-        mediaRef.current,
-        { yPercent: () => -getTravel(), scale },
+        media,
+        { yPercent: -travelDesktop, scale },
         {
-          yPercent: () => getTravel(),
+          yPercent: travelDesktop,
           scale,
           ease: 'none',
           scrollTrigger: {
-            trigger: wrapperRef.current,
+            trigger: wrapper,
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 0.55,
+            scrub: 1.1,
             invalidateOnRefresh: true,
           },
         }
       );
-    },
-    { scope: wrapperRef, dependencies: [reducedMotion, scale, travelDesktop, travelMobile] }
-  );
+    });
+
+    mm.add('(max-width: 1023px)', () => {
+      gsap.fromTo(
+        media,
+        { yPercent: -travelMobile, scale: 1.07 },
+        {
+          yPercent: travelMobile,
+          scale: 1.07,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrapper,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        }
+      );
+    });
+
+    return () => mm.revert();
+  }, [reducedMotion, scale, travelDesktop, travelMobile]);
 
   return (
     <div ref={wrapperRef} className={`relative overflow-clip ${className}`}>
-      <div ref={mediaRef} className="w-full h-full will-change-transform">
+      <div ref={mediaRef} className="h-full w-full will-change-transform">
         {children}
       </div>
     </div>
@@ -150,7 +226,7 @@ export function PalmShadow({ side = 'right' }: { side?: 'left' | 'right' }) {
       aria-hidden="true"
       viewBox="0 0 420 420"
       fill="none"
-      className={`pointer-events-none select-none absolute top-[-6%] z-0 w-[clamp(18rem,40vw,36rem)] opacity-[0.05] blur-[4px] ${
+      className={`pointer-events-none select-none absolute top-[-6%] z-0 hidden w-[clamp(18rem,40vw,36rem)] opacity-[0.05] lg:block lg:blur-[3px] ${
         side === 'right'
           ? 'right-[-6%] origin-top-right palm-breeze-right'
           : 'left-[-8%] origin-top-left palm-breeze-left -scale-x-100'

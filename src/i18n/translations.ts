@@ -20,6 +20,7 @@ export interface TranslationSchema {
     interiores: string;
     contacto: string;
     ariaMain: string;
+    skipToContent: string;
   };
   telemetry: {
     scroll: string;
@@ -40,6 +41,12 @@ export interface TranslationSchema {
       aerialEyebrow: string;
       aerialTitle: string;
       aerialCaption: string;
+      aerialGalleryLabel: string;
+      aerialViews: Array<{
+        id: 'clubCore' | 'panoramicRoute90' | 'eastSports' | 'westClub';
+        label: string;
+        caption: string;
+      }>;
     };
     stats: {
       eyebrow: string;
@@ -70,6 +77,16 @@ export interface TranslationSchema {
       titleLines: [string, string];
       lead: string;
       hint: string;
+      layersLabel: string;
+      layers: {
+        base: string;
+        stages: string;
+        lots: string;
+      };
+      pinsToggle: {
+        show: string;
+        hide: string;
+      };
       filters: {
         all: string;
         club: string;
@@ -125,6 +142,8 @@ export interface TranslationSchema {
           eyebrow: string;
           title: string;
           body: string;
+          dayLabel: string;
+          duskLabel: string;
         };
       };
       openAirTitle: string;
@@ -291,6 +310,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       interiores: 'Interiores',
       contacto: 'Contacto',
       ariaMain: 'Navegación principal',
+      skipToContent: 'Saltar al contenido principal',
     },
     telemetry: {
       scroll: 'Explorar',
@@ -315,6 +335,29 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         aerialEyebrow: 'Implantación Arquitectónica 3D',
         aerialTitle: 'Urbanismo abierto al paisaje',
         aerialCaption: 'Vías arboladas, retiros generosos y núcleo social articulado en torno a la piscina principal y el bohío.',
+        aerialGalleryLabel: 'Perspectivas aéreas del conjunto',
+        aerialViews: [
+          {
+            id: 'clubCore',
+            label: 'Núcleo Social',
+            caption: 'Vías arboladas, retiros generosos y núcleo social articulado en torno a la piscina principal y el bohío.',
+          },
+          {
+            id: 'panoramicRoute90',
+            label: 'Panorámica Ruta 90',
+            caption: 'Integración completa de las 14 hectáreas con el área comercial y estación de servicio sobre el corredor vial.',
+          },
+          {
+            id: 'eastSports',
+            label: 'Eje Oriental',
+            caption: 'Perspectiva desde el costado oriental integrando zona deportiva, parque infantil y alamedas residenciales.',
+          },
+          {
+            id: 'westClub',
+            label: 'Vista Occidental',
+            caption: 'Trazado geométrico de los 147 lotes con amplias áreas verdes y transición natural hacia el bosque nativo.',
+          },
+        ],
       },
       stats: {
         eyebrow: 'Escala del Proyecto',
@@ -385,6 +428,16 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         titleLines: ['Cada espacio trazado', 'con precisión bioclimática'],
         lead: 'Explore la implantación cenital del conjunto. Seleccione o pase sobre los marcadores para conocer el club social, las zonas recreativas y la distribución de etapas.',
         hint: 'Toque o pase el cursor sobre cada pin para abrir su ficha',
+        layersLabel: 'Capas del Masterplan',
+        layers: {
+          base: 'Implantación',
+          stages: 'Etapas 1–4',
+          lots: '147 Lotes',
+        },
+        pinsToggle: {
+          show: 'Mostrar pins',
+          hide: 'Ocultar pins',
+        },
         filters: {
           all: 'Todo el Conjunto',
           club: 'Club & Amenidades',
@@ -530,6 +583,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Llegada & Respaldo',
             title: 'Portería Monumental',
             body: 'El umbral del conjunto recibe con muros de piedra rústica, cubierta flotante en madera y control de acceso permanente para la tranquilidad de residentes e invitados.',
+            dayLabel: 'Día',
+            duskLabel: 'Atardecer',
           },
         },
         openAirEyebrow: 'Amenidades Complementarias al Aire Libre',
@@ -799,6 +854,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       interiores: 'Interiors',
       contacto: 'Contact',
       ariaMain: 'Main navigation',
+      skipToContent: 'Skip to main content',
     },
     telemetry: {
       scroll: 'Explore',
@@ -823,6 +879,29 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         aerialEyebrow: '3D Architectural Implant',
         aerialTitle: 'Urbanism open to the landscape',
         aerialCaption: 'Shaded boulevards, generous setbacks, and a social heart anchored by the main pool and woven-palm bohío.',
+        aerialGalleryLabel: 'Aerial perspectives of the estate',
+        aerialViews: [
+          {
+            id: 'clubCore',
+            label: 'Social Core',
+            caption: 'Shaded boulevards, generous setbacks, and a social heart anchored by the main pool and woven-palm bohío.',
+          },
+          {
+            id: 'panoramicRoute90',
+            label: 'Route 90 Overview',
+            caption: 'Full 14-hectare overview uniting the residential estate with the Route 90 commercial frontage.',
+          },
+          {
+            id: 'eastSports',
+            label: 'Eastern Axis',
+            caption: 'Eastern aerial perspective framing the sports court, timber playground, and residential avenues.',
+          },
+          {
+            id: 'westClub',
+            label: 'Western View',
+            caption: 'Orderly 147-lot layout with generous green setbacks blending seamlessly into native woodland.',
+          },
+        ],
       },
       stats: {
         eyebrow: 'Project Scale',
@@ -893,6 +972,16 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         titleLines: ['Every zone plotted', 'with bioclimatic intent'],
         lead: 'Explore the top-down masterplan of the estate. Click or hover over the pulsing markers to inspect the clubhouse, recreation zones, residential phases, and future reserve.',
         hint: 'Click or hover any marker to inspect its architectural card',
+        layersLabel: 'Masterplan Layers',
+        layers: {
+          base: 'Site Plan',
+          stages: 'Stages 1–4',
+          lots: '147 Lots',
+        },
+        pinsToggle: {
+          show: 'Show pins',
+          hide: 'Hide pins',
+        },
         filters: {
           all: 'Full Estate',
           club: 'Club & Amenities',
@@ -1038,6 +1127,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
             eyebrow: 'Arrival & Peace of Mind',
             title: 'Monumental Gatehouse',
             body: 'Textured natural stone walls, floating timber canopy, and round-the-clock access control frame every arrival into the club.',
+            dayLabel: 'Daylight',
+            duskLabel: 'Golden Hour',
           },
         },
         openAirEyebrow: 'Open-Air Complementary Amenities',

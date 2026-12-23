@@ -1,9 +1,9 @@
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Car, Fuel, Navigation, Store } from 'lucide-react';
 import { ASSETS } from '../../lib/assets';
-import { EASES, gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
-import { MaskLines, PalmShadow, ParallaxFrame } from '../ui/MaskReveal';
+import { MaskLines, PalmShadow, ParallaxFrame, RevealBlock } from '../ui/MaskReveal';
 import { SmartImage } from '../ui/SmartImage';
 
 const COMMERCIAL_ICONS = {
@@ -17,34 +17,66 @@ export function CommercialSection() {
   const { t } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const plaqueRef = useRef<HTMLDivElement | null>(null);
   const { commercial } = t.vista;
 
-  useGSAP(
-    () => {
-      if (reducedMotion || !sectionRef.current) return;
-      const cards = sectionRef.current.querySelectorAll<HTMLElement>('[data-commercial-pill]');
-      if (!cards.length) return;
+  useLayoutEffect(() => {
+    const root = sectionRef.current;
+    if (reducedMotion || !root) return;
 
-      gsap.fromTo(
-        cards,
-        { y: 24, opacity: 0.01 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          stagger: 0.08,
-          ease: EASES.Out,
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: sectionRef.current.querySelector('[data-commercial-grid]'),
-            start: 'top 84%',
-            once: true,
-          },
-        }
-      );
-    },
-    { scope: sectionRef, dependencies: [reducedMotion] }
-  );
+    const mm = gsap.matchMedia();
+
+    const ctx = gsap.context(() => {
+      const cards = root.querySelectorAll<HTMLElement>('[data-commercial-pill]');
+      const grid = root.querySelector<HTMLElement>('[data-commercial-grid]');
+      if (cards.length && grid) {
+        gsap.fromTo(
+          cards,
+          { y: 28, opacity: 0.01 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.1,
+            ease: EASES.Out,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, root);
+
+    mm.add('(min-width: 1024px)', () => {
+      if (!plaqueRef.current) return;
+      const plaqueCtx = gsap.context(() => {
+        gsap.fromTo(
+          plaqueRef.current,
+          { yPercent: 12 },
+          {
+            yPercent: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: plaqueRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.1,
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      }, root);
+      return () => plaqueCtx.revert();
+    });
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
+  }, [reducedMotion]);
 
   return (
     <section
@@ -75,7 +107,7 @@ export function CommercialSection() {
             />
           </div>
 
-          <div className="lg:col-span-5">
+          <RevealBlock delay={0.12} className="lg:col-span-5">
             <p className="text-sm leading-[1.8] text-[#4A3C35]/82 sm:text-[15px]">
               {commercial.lead}
             </p>
@@ -83,15 +115,15 @@ export function CommercialSection() {
               <Navigation className="h-3.5 w-3.5 text-[#4A3C35]" strokeWidth={1.5} />
               <span>{commercial.corridorTag}</span>
             </div>
-          </div>
+          </RevealBlock>
         </div>
 
         {/* Grand-Scale Parallax Showcase (*0C14E35F*) + Overlapping Dark Cove Architectural Plaque */}
         <div className="relative">
           <ParallaxFrame
-            className="aspect-[16/9] min-h-[300px] w-full border border-[#8A8074]/30 shadow-[0_30px_75px_rgba(74,60,53,0.18)] sm:min-h-[460px]"
-            scale={1.14}
-            travelDesktop={7}
+            className="aspect-[16/9] min-h-[280px] w-full border border-[#8A8074]/30 shadow-[0_30px_75px_rgba(74,60,53,0.18)] sm:min-h-[440px]"
+            scale={1.18}
+            travelDesktop={11}
           >
             <SmartImage
               src={ASSETS.estacionServicio}
@@ -109,7 +141,10 @@ export function CommercialSection() {
           </ParallaxFrame>
 
           {/* Overlapping Editorial Valorization Callout */}
-          <div className="relative z-20 mt-4 border border-[#8A8074]/40 bg-[#4A3C35] p-6 text-[#DBD6CC] shadow-[0_24px_60px_rgba(74,60,53,0.28)] sm:p-8 lg:-mt-20 lg:ml-auto lg:mr-8 lg:max-w-xl">
+          <div
+            ref={plaqueRef}
+            className="relative z-20 mt-4 border border-[#8A8074]/40 bg-[#4A3C35] p-6 text-[#DBD6CC] shadow-[0_24px_60px_rgba(74,60,53,0.28)] sm:p-8 lg:-mt-20 lg:ml-auto lg:mr-8 lg:max-w-xl"
+          >
             <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8294A4]">
               {commercial.captionEyebrow}
             </p>
@@ -151,7 +186,7 @@ export function CommercialSection() {
                     {item.detail}
                   </p>
                 </div>
-                <span className="mt-5 block h-[1px] w-10 bg-[#8294A4] transition-all duration-300 group-hover:w-16" />
+                <span className="mt-5 block h-[1px] w-10 bg-[#8294A4] transition-[width] duration-300 group-hover:w-16" />
               </article>
             );
           })}

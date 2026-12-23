@@ -15,33 +15,45 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
   const [isDone, setIsDone] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const mistRef = useRef<HTMLDivElement | null>(null);
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
   const lineRef = useRef<HTMLSpanElement | null>(null);
   const subtitleRef = useRef<HTMLParagraphElement | null>(null);
   const waveCurtainRef = useRef<SVGSVGElement | null>(null);
   const completedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
 
   useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
+  useEffect(() => {
+    if (completedRef.current) return;
+
     window.scrollTo(0, 0);
     lockScroll();
 
     const finish = () => {
       if (completedRef.current) return;
       completedRef.current = true;
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      }
       unlockScroll();
       setIsDone(true);
-      onComplete();
+      onCompleteRef.current();
     };
 
-    const safetyTimeout = window.setTimeout(finish, reducedMotion ? 700 : 2900);
+    // Fail-safe so slow networks or backgrounded tabs can never stall the opening
+    const safetyTimeout = window.setTimeout(finish, reducedMotion ? 900 : 4800);
 
     const ctx = gsap.context(() => {
       if (reducedMotion) {
         gsap.to(rootRef.current, {
           opacity: 0,
           duration: 0.4,
-          delay: 0.15,
+          delay: 0.2,
           ease: 'power2.out',
           onComplete: () => {
             window.clearTimeout(safetyTimeout);
@@ -51,95 +63,106 @@ export function Preloader({ onComplete }: PreloaderProps) {
         return;
       }
 
+      // 3-phase cinematic opening (~2.9s total, GPU-only transform & opacity)
       const tl = gsap.timeline({
+        delay: 0.12,
         onComplete: () => {
           window.clearTimeout(safetyTimeout);
           finish();
         },
       });
 
-      tl.fromTo(
-        mistRef.current,
-        { scale: 0.78, opacity: 0.25 },
-        { scale: 1.06, opacity: 1, duration: 0.85, ease: EASES.Out },
-        0
-      )
+      // Phase 1: Soft coastal mist bloom & logo reveal (0.0s -> 1.12s)
+      tl.addLabel('reveal', 0)
+        .fromTo(
+          mistRef.current,
+          { scale: 0.78, opacity: 0.15 },
+          { scale: 1.03, opacity: 1, duration: 1.05, ease: EASES.Out },
+          'reveal'
+        )
         .fromTo(
           logoWrapRef.current,
-          { opacity: 0, y: 12, scale: 0.94, filter: 'blur(6px)' },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            filter: 'blur(0px)',
-            duration: 0.78,
-            ease: EASES.Out,
-          },
-          0.1
+          { opacity: 0, y: 18, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.94, ease: EASES.Out },
+          'reveal+=0.18'
         )
         .fromTo(
           lineRef.current,
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.62, ease: EASES.InOut },
-          0.28
+          { scaleX: 1, duration: 0.72, ease: EASES.InOut },
+          'reveal+=0.5'
         )
         .fromTo(
           subtitleRef.current,
-          { opacity: 0, y: 8 },
-          { opacity: 1, y: 0, duration: 0.52, ease: EASES.Out },
-          0.42
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.58, ease: EASES.Out },
+          'reveal+=0.68'
         )
+
+        // Phase 2: Contemplative breathing pause over coastal waves (1.12s -> 2.08s)
+        .addLabel('hold', 1.12)
+        .to(
+          mistRef.current,
+          { scale: 1.08, duration: 0.96, ease: 'sine.inOut' },
+          'hold'
+        )
+
+        // Phase 3: Wave curtain lift & organic reveal into Hero (2.08s -> 2.88s)
+        .addLabel('exit', 2.08)
         .to(
           [logoWrapRef.current, lineRef.current, subtitleRef.current],
           {
             opacity: 0,
-            y: -14,
-            filter: 'blur(6px)',
-            duration: 0.5,
+            y: -20,
+            duration: 0.52,
+            stagger: 0.04,
             ease: EASES.In,
           },
-          1.35
+          'exit'
         )
         .to(
           mistRef.current,
           {
-            scale: 1.38,
-            opacity: 0.2,
+            scale: 1.32,
+            opacity: 0.18,
             duration: 0.75,
             ease: EASES.diveIn,
           },
-          1.38
+          'exit+=0.04'
         )
         .to(
           waveCurtainRef.current,
           {
-            yPercent: -18,
-            opacity: 0.85,
-            duration: 0.65,
+            yPercent: -24,
+            opacity: 0.88,
+            duration: 0.68,
             ease: EASES.InOut,
           },
-          1.35
+          'exit+=0.02'
         )
         .to(
           rootRef.current,
           {
             yPercent: -100,
-            opacity: 0,
-            duration: 0.78,
+            opacity: 0.96,
+            duration: 0.8,
             ease: EASES.diveIn,
           },
-          1.48
+          'exit+=0.14'
         );
     }, rootRef);
 
     return () => {
       window.clearTimeout(safetyTimeout);
       ctx.revert();
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+      }
       if (!completedRef.current) {
         unlockScroll();
       }
     };
-  }, [lockScroll, unlockScroll, onComplete, reducedMotion]);
+  }, [lockScroll, unlockScroll, reducedMotion]);
 
   if (isDone) return null;
 
@@ -152,13 +175,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
       {/* Ambient Coastal Wave Footage */}
       {!reducedMotion && ASSETS.videos.preloader && (
         <video
+          ref={videoRef}
           src={ASSETS.videos.preloader}
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 mix-blend-screen"
+          preload="metadata"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-38 mix-blend-screen"
         />
       )}
 
@@ -199,16 +223,21 @@ export function Preloader({ onComplete }: PreloaderProps) {
         />
       </svg>
 
-      {/* Centered Brand Identity */}
-      <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        <div ref={logoWrapRef} className="will-change-transform">
+      {/* Centered Brand Identity — no z-index isolation so mix-blend-multiply blends directly into #DBD6CC mist */}
+      <div className="relative flex flex-col items-center px-6 text-center">
+        <div ref={logoWrapRef} className="mix-blend-multiply will-change-transform">
           {ASSETS.logo ? (
             <img
               src={ASSETS.logo}
               alt={t.brand.name}
               loading="eager"
               decoding="sync"
-              className="mx-auto w-[clamp(13.5rem,36vw,21rem)] max-w-full object-contain mix-blend-multiply select-none"
+              className="mx-auto w-[clamp(13.5rem,36vw,21rem)] max-w-full object-contain brightness-[1.07] contrast-[1.12] select-none"
+              style={{
+                maskImage: 'radial-gradient(ellipse 84% 82% at 50% 50%, #4A3C35 72%, transparent 100%)',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 84% 82% at 50% 50%, #4A3C35 72%, transparent 100%)',
+              }}
             />
           ) : (
             <span className="font-[var(--font-editorial)] text-4xl tracking-[0.08em] text-[#4A3C35]">

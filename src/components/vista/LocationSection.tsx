@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Compass, MapPin, Navigation } from 'lucide-react';
-import { EASES, gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
-import { MaskLines } from '../ui/MaskReveal';
+import { MaskLines, RevealBlock } from '../ui/MaskReveal';
 
 type RouteId = 'san-antero' | 'playa-bolivar' | 'playa-blanca' | 'covenas';
 
@@ -10,16 +10,36 @@ export function LocationSection() {
   const { t, lang } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
   const [highlightedRoute, setHighlightedRoute] = useState<RouteId | null>(null);
+  const [inViewport, setInViewport] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
-  useGSAP(
-    () => {
-      if (reducedMotion || !svgRef.current || !sectionRef.current) return;
+  // Only animate SVG route pulses when the Location section is actually in viewport
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || reducedMotion || typeof IntersectionObserver === 'undefined') return;
 
-      const rings = svgRef.current.querySelectorAll<SVGCircleElement>('[data-svg-ring]');
-      const paths = svgRef.current.querySelectorAll<SVGPathElement>('[data-svg-route]');
-      const nodes = svgRef.current.querySelectorAll<SVGGElement>('[data-svg-node]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInViewport(entry.isIntersecting);
+      },
+      { rootMargin: '120px 0px', threshold: 0.02 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const svg = svgRef.current;
+    if (reducedMotion || !svg || !section) return;
+
+    const ctx = gsap.context(() => {
+      const rings = svg.querySelectorAll<SVGCircleElement>('[data-svg-ring]');
+      const paths = svg.querySelectorAll<SVGPathElement>('[data-svg-route]');
+      const nodes = svg.querySelectorAll<SVGGElement>('[data-svg-node]');
 
       rings.forEach((circle) => {
         const len = circle.getTotalLength();
@@ -35,7 +55,7 @@ export function LocationSection() {
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: svgRef.current,
+          trigger: svg,
           start: 'top 78%',
           once: true,
         },
@@ -68,9 +88,10 @@ export function LocationSection() {
           },
           0.75
         );
-    },
-    { scope: sectionRef, dependencies: [reducedMotion] }
-  );
+    }, section);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   const isRouteEmphasized = (id: RouteId) =>
     highlightedRoute === null || highlightedRoute === id;
@@ -112,7 +133,7 @@ export function LocationSection() {
             />
           </div>
 
-          <div className="lg:col-span-5">
+          <RevealBlock delay={0.12} className="lg:col-span-5">
             <p className="text-sm leading-relaxed text-[#DBD6CC]/80 sm:text-[15px]">
               {t.vista.location.lead}
             </p>
@@ -120,10 +141,10 @@ export function LocationSection() {
               <Navigation className="h-3.5 w-3.5 text-[#8294A4]" strokeWidth={1.5} />
               <span>{t.vista.location.distanceBadge}</span>
             </div>
-          </div>
+          </RevealBlock>
         </div>
 
-        {/* Pure Stylized Architectural Cartography SVG — Strictly 5 Sherwin-Williams Colors */}
+        {/* Pure Stylized Architectural Cartography SVG — Zero expensive feGaussianBlur filter */}
         <div className="relative overflow-hidden border border-[#9EA3A6]/24 bg-[#4A3C35] shadow-[0_32px_80px_rgba(74,60,53,0.5)]">
           <div className="relative aspect-[16/9] w-full">
             <svg
@@ -134,13 +155,6 @@ export function LocationSection() {
               aria-label={t.vista.location.ringsLabel}
             >
               <defs>
-                <filter id="doral-sw-glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3.2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
                 <linearGradient id="route-covenas-grad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#8294A4" />
                   <stop offset="100%" stopColor="#DBD6CC" />
@@ -166,7 +180,7 @@ export function LocationSection() {
                 <path d="M 0 335 Q 210 290 365 165 Q 525 70 640 16 Q 795 75 985 115 T 1600 180" />
               </g>
 
-              {/* San Antero Peninsula Landmass Silhouette rising clearly to Punta Bolívar in the North */}
+              {/* San Antero Peninsula Landmass Silhouette rising to Punta Bolívar in the North */}
               <path
                 d="M 0 430 Q 155 405 265 320 Q 325 268 430 226 Q 535 182 588 114 Q 638 64 694 112 Q 765 182 920 202 Q 1125 196 1345 205 Q 1475 218 1600 268 L 1600 900 L 0 900 Z"
                 fill="#4A3C35"
@@ -191,7 +205,7 @@ export function LocationSection() {
                 <path d="M 555 215 Q 690 310 890 385 T 1390 465" />
               </g>
 
-              {/* Main Coastal Corridor Highway (Ruta 90: San Antero -> El Doral -> Coveñas) */}
+              {/* Main Coastal Corridor Highway (Ruta 90) */}
               <path
                 d="M 182 900 Q 355 780 515 655 Q 685 520 885 395 Q 1100 260 1345 205 Q 1480 200 1600 245"
                 fill="none"
@@ -325,7 +339,15 @@ export function LocationSection() {
                 </text>
               </g>
 
-              {/* NEW NORTH ROUTE: El Doral -> Playa Bolívar / Punta Bolívar (Northern Tip) */}
+              {/* Lightweight Dual-Stroke Halo Underlays (replaces expensive feGaussianBlur) */}
+              <g fill="none" strokeLinecap="round" opacity="0.22">
+                <path d="M 630 565 C 620 415 650 255 640 108" stroke="#8294A4" strokeWidth="8" />
+                <path d="M 630 565 Q 485 385 315 278" stroke="#DBD6CC" strokeWidth="7" />
+                <path d="M 630 565 C 885 495 1145 345 1345 205" stroke="#8294A4" strokeWidth="7" />
+                <path d="M 630 565 Q 485 685 355 805 L 255 742" stroke="#8A8074" strokeWidth="7" />
+              </g>
+
+              {/* NORTH ROUTE: El Doral -> Playa Bolívar / Punta Bolívar */}
               <path
                 id="path-playa-bolivar"
                 data-svg-route
@@ -335,7 +357,6 @@ export function LocationSection() {
                 strokeWidth={highlightedRoute === 'playa-bolivar' ? 3.8 : 2.8}
                 strokeOpacity={isRouteEmphasized('playa-bolivar') ? 1 : 0.25}
                 strokeLinecap="round"
-                filter="url(#doral-sw-glow)"
               />
 
               {/* NORTHWEST ROUTE: El Doral -> Playa Blanca (10 min) */}
@@ -348,7 +369,6 @@ export function LocationSection() {
                 strokeWidth={highlightedRoute === 'playa-blanca' ? 3.4 : 2.3}
                 strokeOpacity={isRouteEmphasized('playa-blanca') ? 0.96 : 0.25}
                 strokeLinecap="round"
-                filter="url(#doral-sw-glow)"
               />
 
               {/* NORTHEAST ROUTE: El Doral -> Coveñas (15 min) */}
@@ -361,7 +381,6 @@ export function LocationSection() {
                 strokeWidth={highlightedRoute === 'covenas' ? 3.4 : 2.3}
                 strokeOpacity={isRouteEmphasized('covenas') ? 0.96 : 0.25}
                 strokeLinecap="round"
-                filter="url(#doral-sw-glow)"
               />
 
               {/* SOUTHWEST ROUTE: El Doral -> San Antero Main Park (2,5 km) */}
@@ -374,11 +393,10 @@ export function LocationSection() {
                 strokeWidth={highlightedRoute === 'san-antero' ? 3.4 : 2.5}
                 strokeOpacity={isRouteEmphasized('san-antero') ? 0.98 : 0.28}
                 strokeLinecap="round"
-                filter="url(#doral-sw-glow)"
               />
 
-              {/* Traveling Light Pulses along All 4 Routes */}
-              {!reducedMotion && (
+              {/* Traveling Light Pulses — only active while section is in viewport */}
+              {!reducedMotion && inViewport && (
                 <>
                   <circle
                     r="5"
@@ -579,7 +597,7 @@ export function LocationSection() {
           </div>
         </div>
 
-        {/* Interactive Coastal Route Ledger (4 Destinations including North Route to Punta Bolívar) */}
+        {/* Interactive Coastal Route Ledger */}
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           {t.vista.location.routes.map((route) => {
             const active = highlightedRoute === route.id;
@@ -592,7 +610,7 @@ export function LocationSection() {
                 onClick={() =>
                   setHighlightedRoute((prev) => (prev === route.id ? null : route.id))
                 }
-                className={`group flex flex-col justify-between border p-5 text-left transition-all duration-300 sm:p-6 ${
+                className={`group flex flex-col justify-between border p-5 text-left transition-[background-color,border-color] duration-300 sm:p-6 ${
                   active
                     ? 'border-[#8294A4] bg-[#8294A4]/22'
                     : 'border-[#9EA3A6]/22 bg-[#8A8074]/12 hover:border-[#8294A4]/65 hover:bg-[#8294A4]/14'

@@ -27,10 +27,10 @@ export function Navbar({ activeView, onSelectView, hidden = false }: NavbarProps
     >
       <nav
         aria-label={t.nav.ariaMain}
-        className={`pointer-events-auto mx-auto flex w-full max-w-3xl items-center justify-between gap-1 rounded-full border px-2 py-1.5 backdrop-blur-xl transition-colors duration-500 sm:gap-4 sm:px-3.5 sm:py-2 ${
+        className={`doral-glass pointer-events-auto mx-auto flex w-full max-w-3xl items-center justify-between gap-1 rounded-full border px-2 py-1.5 transition-[background-color,border-color,color] duration-500 sm:gap-4 sm:px-3.5 sm:py-2 ${
           isDarkSurface
-            ? 'border-[#DBD6CC]/20 bg-[#4A3C35]/82 text-[#DBD6CC] shadow-[0_14px_40px_rgba(74,60,53,0.42)]'
-            : 'border-[#8A8074]/30 bg-[#DBD6CC]/88 text-[#4A3C35] shadow-[0_14px_40px_rgba(74,60,53,0.14)]'
+            ? 'border-[#DBD6CC]/20 bg-[#4A3C35]/84 text-[#DBD6CC] shadow-[0_14px_36px_rgba(74,60,53,0.42)]'
+            : 'border-[#8A8074]/30 bg-[#DBD6CC]/90 text-[#4A3C35] shadow-[0_14px_36px_rgba(74,60,53,0.14)]'
         }`}
       >
         {/* Left Subtle Wordmark (compact monogram on <640px for zero clipping at 360-390px) */}

@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { EASES, gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { useLayoutEffect, useRef } from 'react';
+import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
 
 export function StatsBandSection() {
@@ -7,11 +7,11 @@ export function StatsBandSection() {
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  useGSAP(
-    () => {
-      const root = sectionRef.current;
-      if (!root) return;
+  useLayoutEffect(() => {
+    const root = sectionRef.current;
+    if (!root) return;
 
+    const ctx = gsap.context(() => {
       const counters = root.querySelectorAll<HTMLElement>('[data-stat-target]');
       const items = root.querySelectorAll<HTMLElement>('[data-stat-card]');
 
@@ -26,17 +26,17 @@ export function StatsBandSection() {
 
       gsap.fromTo(
         items,
-        { y: 26, opacity: 0.01 },
+        { y: 30, opacity: 0.01 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.85,
-          stagger: 0.09,
+          duration: 0.9,
+          stagger: 0.11,
           ease: EASES.Out,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: root,
-            start: 'top 82%',
+            start: 'top 78%',
             once: true,
           },
         }
@@ -49,12 +49,12 @@ export function StatsBandSection() {
 
         gsap.to(counterObj, {
           val: target,
-          duration: 1.55,
-          delay: idx * 0.08,
-          ease: 'power3.out',
+          duration: 1.6,
+          delay: idx * 0.1,
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: root,
-            start: 'top 82%',
+            start: 'top 78%',
             once: true,
           },
           onUpdate: () => {
@@ -65,9 +65,10 @@ export function StatsBandSection() {
           },
         });
       });
-    },
-    { scope: sectionRef, dependencies: [t.vista.stats.eyebrow, reducedMotion], revertOnUpdate: true }
-  );
+    }, root);
+
+    return () => ctx.revert();
+  }, [t.vista.stats.eyebrow, reducedMotion]);
 
   return (
     <section

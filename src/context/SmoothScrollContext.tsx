@@ -22,6 +22,7 @@ const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(null)
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
   const lockCountRef = useRef(0);
+  const rafRefreshRef = useRef<number | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -29,16 +30,27 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       window.history.scrollRestoration = 'manual';
     }
 
-    if (reducedMotion) {
+    const isCoarseTouchOnly =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+    // Native hardware momentum scrolling on touch phones/tablets & reduced-motion
+    if (reducedMotion || isCoarseTouchOnly) {
       lenisRef.current = null;
-      return;
+      return () => {
+        if (lockCountRef.current > 0) {
+          document.documentElement.style.overflow = '';
+          lockCountRef.current = 0;
+        }
+      };
     }
 
     const lenis = new Lenis({
-      duration: 1.4,
+      duration: 1.25,
       smoothWheel: true,
+      syncTouch: false,
       wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
+      touchMultiplier: 1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       infinite: false,
     });
@@ -58,10 +70,18 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
 
     return () => {
+      if (rafRefreshRef.current !== null) {
+        cancelAnimationFrame(rafRefreshRef.current);
+        rafRefreshRef.current = null;
+      }
       gsap.ticker.remove(onTick);
       lenis.off('scroll', ScrollTrigger.update);
       lenis.destroy();
       lenisRef.current = null;
+      if (lockCountRef.current > 0) {
+        document.documentElement.style.overflow = '';
+        lockCountRef.current = 0;
+      }
     };
   }, [reducedMotion]);
 
@@ -81,14 +101,18 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   const scrollToTop = useCallback((immediate = false) => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate, duration: immediate ? 0 : 1.35 });
+      lenisRef.current.scrollTo(0, { immediate, duration: immediate ? 0 : 1.25 });
     } else {
       window.scrollTo({ top: 0, behavior: immediate ? 'auto' : 'smooth' });
     }
   }, []);
 
   const refreshScroll = useCallback(() => {
-    requestAnimationFrame(() => {
+    if (rafRefreshRef.current !== null) {
+      cancelAnimationFrame(rafRefreshRef.current);
+    }
+    rafRefreshRef.current = requestAnimationFrame(() => {
+      rafRefreshRef.current = null;
       ScrollTrigger.refresh();
     });
   }, []);

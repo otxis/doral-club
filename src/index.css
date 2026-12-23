@@ -65,6 +65,13 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: rgba(130, 148, 164, 0.18);
+}
+
+button,
+a,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 ::selection {
@@ -94,6 +101,37 @@ body {
   background: rgba(130, 148, 164, 0.72);
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safari iOS & Mobile controlled glassmorphism */
+.doral-glass {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.doral-glass-soft {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 767px) {
+  .doral-glass {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .doral-glass-soft {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
 /* Editorial Line-Mask Reveal helper */
 .split-line {
   display: block;
@@ -104,18 +142,17 @@ body {
 
 .split-line-inner {
   display: block;
-  will-change: transform, opacity;
 }
 
-/* Subtle Palm Breeze Shadow on Draft of Mist surfaces */
-.palm-breeze-right {
-  animation: doral-palm-right 18s ease-in-out infinite alternate;
-  will-change: transform;
-}
+/* Subtle Palm Breeze Shadow on Draft of Mist surfaces (desktop only to keep mobile 60fps) */
+@media (min-width: 1024px) {
+  .palm-breeze-right {
+    animation: doral-palm-right 18s ease-in-out infinite alternate;
+  }
 
-.palm-breeze-left {
-  animation: doral-palm-left 21s ease-in-out infinite alternate;
-  will-change: transform;
+  .palm-breeze-left {
+    animation: doral-palm-left 21s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes doral-palm-right {

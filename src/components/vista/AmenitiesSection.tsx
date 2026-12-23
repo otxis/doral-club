@@ -1,9 +1,10 @@
-import { useRef } from 'react';
-import { ArrowRight, Flame, Trees, Trophy } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Flame, Sun, Sunset, Trees, Trophy } from 'lucide-react';
 import { ASSETS } from '../../lib/assets';
-import { gsap, useGSAP, usePrefersReducedMotion } from '../../lib/motion';
+import { EASES, gsap, usePrefersReducedMotion } from '../../lib/motion';
 import { useLanguage } from '../../context/LanguageContext';
-import { MaskLines, PalmShadow, ParallaxFrame } from '../ui/MaskReveal';
+import { MaskLines, PalmShadow, ParallaxFrame, RevealBlock } from '../ui/MaskReveal';
 import { SmartImage } from '../ui/SmartImage';
 import type { AppView } from '../../i18n/translations';
 
@@ -21,32 +22,47 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
   const { t } = useLanguage();
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement | null>(null);
+  const [porteriaMode, setPorteriaMode] = useState<'day' | 'dusk'>('day');
   const { editorialItems } = t.vista.amenities;
 
-  useGSAP(
-    () => {
-      if (reducedMotion || !sectionRef.current) return;
-      const floatingEls = sectionRef.current.querySelectorAll<HTMLElement>('[data-float-parallax]');
-      floatingEls.forEach((el) => {
-        gsap.fromTo(
-          el,
-          { yPercent: 6 },
-          {
-            yPercent: -6,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.7,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      });
-    },
-    { scope: sectionRef, dependencies: [reducedMotion] }
-  );
+  const hasPorteriaSunset = Boolean(ASSETS.porteriaSunset);
+  const activePorteriaImg =
+    porteriaMode === 'dusk' && ASSETS.porteriaSunset ? ASSETS.porteriaSunset : ASSETS.porteria;
+
+  useLayoutEffect(() => {
+    const root = sectionRef.current;
+    if (reducedMotion || !root) return;
+
+    const mm = gsap.matchMedia();
+
+    // Desktop-only counter-parallax for rich vertical depth without mobile overhead
+    mm.add('(min-width: 1024px)', () => {
+      const ctx = gsap.context(() => {
+        const floatingEls = root.querySelectorAll<HTMLElement>('[data-float-parallax]');
+        floatingEls.forEach((el) => {
+          gsap.fromTo(
+            el,
+            { yPercent: 10 },
+            {
+              yPercent: -10,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.15,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      }, root);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, [reducedMotion]);
 
   return (
     <section
@@ -71,19 +87,22 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
               lineClassName="last:italic last:text-[#8A8074]"
             />
           </div>
-          <div className="lg:col-span-5">
+          <RevealBlock delay={0.12} className="lg:col-span-5">
             <p className="text-sm leading-relaxed text-[#4A3C35]/82 sm:text-[15px]">
               {t.vista.amenities.lead}
             </p>
-          </div>
+          </RevealBlock>
         </div>
       </div>
 
-      {/* 01 — PISCINA PRINCIPAL & BOHÍO (Asymmetric Overlapping Parallax Pair) */}
+      {/* 01 — PISCINA PRINCIPAL & BOHÍO */}
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-24 sm:px-10 sm:pb-36 lg:pl-24 lg:pr-14">
         <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-9">
-            <ParallaxFrame className="aspect-[16/10] w-full shadow-[0_24px_60px_rgba(74,60,53,0.16)]">
+            <ParallaxFrame
+              className="aspect-[16/10] w-full shadow-[0_24px_60px_rgba(74,60,53,0.16)]"
+              travelDesktop={11}
+            >
               <SmartImage
                 src={ASSETS.piscinaPrimary}
                 alt={editorialItems.piscina.title}
@@ -95,7 +114,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
           <div className="flex flex-col justify-between gap-10 lg:col-span-5 lg:col-start-8 lg:-mt-40 lg:z-20">
             <div
               data-float-parallax
-              className="border border-[#8A8074]/30 bg-[#DBD6CC]/95 p-7 shadow-[0_24px_56px_rgba(74,60,53,0.16)] backdrop-blur-md sm:p-9 will-change-transform"
+              className="doral-glass-soft border border-[#8A8074]/30 bg-[#DBD6CC]/95 p-7 shadow-[0_24px_56px_rgba(74,60,53,0.16)] sm:p-9"
             >
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8A8074]">
@@ -117,7 +136,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
               <div className="w-full sm:w-11/12 lg:ml-auto lg:w-full">
                 <ParallaxFrame
                   className="aspect-[4/3] w-full shadow-[0_20px_50px_rgba(74,60,53,0.16)]"
-                  travelDesktop={5.5}
+                  travelDesktop={9}
                 >
                   <SmartImage
                     src={ASSETS.piscinaSecondary}
@@ -134,11 +153,11 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
         </div>
       </div>
 
-      {/* 02 — SALÓN SOCIAL (Staggered Interior / Exterior Architectural Diptych) */}
+      {/* 02 — SALÓN SOCIAL */}
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-24 sm:px-10 sm:pb-36 lg:pl-24 lg:pr-14">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
           <div className="flex flex-col gap-10 lg:col-span-5 lg:pt-12">
-            <div>
+            <RevealBlock>
               <div className="flex items-baseline gap-4">
                 <span className="font-[var(--font-editorial)] text-4xl font-light text-[#8A8074]">
                   {editorialItems.salon.index}
@@ -153,12 +172,12 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
               <p className="mt-4 max-w-md text-sm leading-[1.78] text-[#4A3C35]/84">
                 {editorialItems.salon.body}
               </p>
-            </div>
+            </RevealBlock>
 
-            <div data-float-parallax className="will-change-transform">
+            <div data-float-parallax>
               <ParallaxFrame
                 className="aspect-[16/10] w-full shadow-[0_20px_48px_rgba(74,60,53,0.16)]"
-                travelDesktop={6}
+                travelDesktop={9}
               >
                 <SmartImage
                   src={ASSETS.salonExterior}
@@ -173,7 +192,10 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
           </div>
 
           <div className="lg:col-span-7">
-            <ParallaxFrame className="aspect-[4/3] w-full shadow-[0_26px_64px_rgba(74,60,53,0.18)] lg:aspect-[5/4]">
+            <ParallaxFrame
+              className="aspect-[4/3] w-full shadow-[0_26px_64px_rgba(74,60,53,0.18)] lg:aspect-[5/4]"
+              travelDesktop={11}
+            >
               <SmartImage
                 src={ASSETS.salonInterior}
                 alt={editorialItems.salon.title}
@@ -187,7 +209,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
       {/* 03 — PARQUE INFANTIL */}
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-24 sm:px-10 sm:pb-36 lg:pl-24 lg:pr-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-4 lg:pb-8">
+          <RevealBlock className="lg:col-span-4 lg:pb-8">
             <span className="block font-[var(--font-editorial)] text-6xl font-light leading-none text-[#8A8074]/50">
               {editorialItems.parque.index}
             </span>
@@ -200,10 +222,13 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
             <p className="mt-4 text-sm leading-relaxed text-[#4A3C35]/84">
               {editorialItems.parque.body}
             </p>
-          </div>
+          </RevealBlock>
 
           <div className="lg:col-span-8">
-            <ParallaxFrame className="aspect-[16/10] w-full shadow-[0_24px_60px_rgba(74,60,53,0.16)]">
+            <ParallaxFrame
+              className="aspect-[16/10] w-full shadow-[0_24px_60px_rgba(74,60,53,0.16)]"
+              travelDesktop={11}
+            >
               <SmartImage
                 src={ASSETS.parqueInfantil}
                 alt={editorialItems.parque.title}
@@ -214,27 +239,41 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
         </div>
       </div>
 
-      {/* 04 — PORTERÍA MONUMENTAL (Full-Bleed Panoramic Cut) */}
+      {/* 04 — PORTERÍA MONUMENTAL (Full-Bleed Panoramic Cut + Day/Sunset Toggle) */}
       <div className="relative z-10 pb-24 sm:pb-32">
-        <div className="relative h-[68dvh] min-h-[460px] w-full overflow-clip bg-[#4A3C35]">
-          <ParallaxFrame className="h-full w-full" scale={1.16} travelDesktop={8}>
-            <SmartImage
-              src={ASSETS.porteria}
-              alt={editorialItems.porteria.title}
-              className="h-full w-full object-cover object-center"
-            />
+        <div className="relative h-[68dvh] min-h-[440px] w-full overflow-clip bg-[#4A3C35]">
+          <ParallaxFrame className="h-full w-full" scale={1.16} travelDesktop={11}>
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={porteriaMode}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: reducedMotion ? 0.15 : 0.52,
+                  ease: EASES.editorialBezier,
+                }}
+                className="absolute inset-0"
+              >
+                <SmartImage
+                  src={activePorteriaImg}
+                  alt={editorialItems.porteria.title}
+                  className="h-full w-full object-cover object-center"
+                />
+              </motion.div>
+            </AnimatePresence>
           </ParallaxFrame>
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 z-[2]"
             style={{
               background:
-                'linear-gradient(180deg, rgba(74,60,53,0) 0%, rgba(74,60,53,0.28) 52%, rgba(74,60,53,0.86) 100%)',
+                'linear-gradient(180deg, rgba(74,60,53,0) 0%, rgba(74,60,53,0.28) 52%, rgba(74,60,53,0.88) 100%)',
             }}
           />
 
-          <div className="absolute inset-x-0 bottom-0 z-10 mx-auto max-w-7xl px-5 pb-10 sm:px-10 sm:pb-14 lg:pl-24 lg:pr-14">
+          <div className="absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-7xl flex-col justify-between gap-6 px-5 pb-10 sm:px-10 sm:pb-14 md:flex-row md:items-end lg:pl-24 lg:pr-14">
             <div className="max-w-xl text-[#DBD6CC]">
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#8294A4]">
                 {editorialItems.porteria.index} · {editorialItems.porteria.eyebrow}
@@ -246,11 +285,48 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
                 {editorialItems.porteria.body}
               </p>
             </div>
+
+            {hasPorteriaSunset && (
+              <div
+                role="tablist"
+                aria-label={editorialItems.porteria.title}
+                className="doral-glass-soft inline-flex self-start rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/72 p-1 md:self-end"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={porteriaMode === 'day'}
+                  onClick={() => setPorteriaMode('day')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                    porteriaMode === 'day'
+                      ? 'bg-[#DBD6CC] text-[#4A3C35]'
+                      : 'text-[#DBD6CC]/80 hover:text-[#DBD6CC]'
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>{editorialItems.porteria.dayLabel}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={porteriaMode === 'dusk'}
+                  onClick={() => setPorteriaMode('dusk')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors ${
+                    porteriaMode === 'dusk'
+                      ? 'bg-[#8294A4] text-[#4A3C35]'
+                      : 'text-[#DBD6CC]/80 hover:text-[#DBD6CC]'
+                  }`}
+                >
+                  <Sunset className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  <span>{editorialItems.porteria.duskLabel}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* COMPLEMENTARY OPEN-AIR AMENITIES (Thin-Stroke Icon Hairline Grid) */}
+      {/* COMPLEMENTARY OPEN-AIR AMENITIES */}
       <div className="relative z-10 mx-auto max-w-7xl px-5 pb-24 sm:px-10 sm:pb-32 lg:pl-24 lg:pr-14">
         <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#8A8074]/35 pb-6 md:flex-row md:items-end">
           <div>
@@ -273,7 +349,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8294A4]/60 bg-[#9EA3A6]/20 text-[#4A3C35] transition-all duration-300 group-hover:border-[#4A3C35] group-hover:bg-[#4A3C35] group-hover:text-[#DBD6CC]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#8294A4]/60 bg-[#9EA3A6]/20 text-[#4A3C35] transition-[background-color,border-color,color] duration-300 group-hover:border-[#4A3C35] group-hover:bg-[#4A3C35] group-hover:text-[#DBD6CC]">
                       <Icon className="h-5 w-5" strokeWidth={1.5} />
                     </span>
                     <span className="font-[var(--font-editorial)] text-2xl font-light text-[#8A8074] tabular-nums">
@@ -292,7 +368,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
                   </p>
                 </div>
 
-                <span className="mt-6 block h-[1px] w-10 bg-[#8294A4] transition-all duration-500 group-hover:w-20" />
+                <span className="mt-6 block h-[1px] w-10 bg-[#8294A4] transition-[width] duration-500 group-hover:w-20" />
               </article>
             );
           })}
@@ -318,7 +394,7 @@ export function AmenitiesSection({ onNavigate }: AmenitiesSectionProps) {
           <button
             type="button"
             onClick={() => onNavigate('interiores')}
-            className="group inline-flex shrink-0 items-center gap-3 rounded-full border border-[#DBD6CC]/35 bg-[#DBD6CC] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#4A3C35] transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
+            className="group inline-flex shrink-0 items-center gap-3 rounded-full border border-[#DBD6CC]/35 bg-[#DBD6CC] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#4A3C35] transition-[background-color,border-color,color] duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35]"
           >
             <span>{t.vista.amenities.nextPortalCta}</span>
             <ArrowRight

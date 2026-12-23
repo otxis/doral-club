@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { SmoothScrollProvider, useSmoothScroll } from './context/SmoothScrollContext';
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
@@ -11,11 +11,22 @@ import { EASES, usePrefersReducedMotion } from './lib/motion';
 import type { AppView } from './i18n/translations';
 
 function DoralExperience() {
+  const { t } = useLanguage();
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [activeView, setActiveView] = useState<AppView>('vista');
   const [modalOpen, setModalOpen] = useState(false);
   const { scrollToTop, refreshScroll } = useSmoothScroll();
   const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    scrollToTop(true);
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      scrollToTop(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [activeView, scrollToTop]);
 
   const handleSelectView = useCallback(
     (nextView: AppView) => {
@@ -38,6 +49,13 @@ function DoralExperience() {
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-[#4A3C35] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.16em] focus:text-[#DBD6CC]"
+      >
+        {t.nav.skipToContent}
+      </a>
+
       <Preloader onComplete={handlePreloaderComplete} />
 
       <Navbar
@@ -55,12 +73,13 @@ function DoralExperience() {
             refreshScroll();
           }}
         >
+          {/* Opacity-only transition prevents ancestor CSS transform from breaking ScrollTrigger pinning & fixed elements */}
           <motion.div
             key={activeView}
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
-            transition={{ duration: reducedMotion ? 0.2 : 0.44, ease: EASES.editorialBezier }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0.18 : 0.36, ease: EASES.editorialBezier }}
             className="w-full"
           >
             {activeView === 'vista' && (

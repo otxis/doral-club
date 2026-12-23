@@ -50,12 +50,16 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
   });
 
   useEffect(() => {
+    dragStateRef.current.active = false;
     if (!residence) return;
     setActiveTab('gallery');
     setPhotoIdx(0);
     setPlanIdx(0);
     setZoom(1);
     setPan({ x: 0, y: 0 });
+    return () => {
+      dragStateRef.current.active = false;
+    };
   }, [residence?.id]);
 
   useEffect(() => {
@@ -163,37 +167,29 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
           initial={
             reducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 0.92, filter: 'blur(10px)' }
+              : { opacity: 0, scale: 0.95 }
           }
-          animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+          animate={{ opacity: 1, scale: 1 }}
           exit={
             reducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 1.08, filter: 'blur(8px)' }
+              : { opacity: 0, scale: 1.04 }
           }
-          transition={{ duration: reducedMotion ? 0.22 : 0.48, ease: EASES.editorialBezier }}
+          transition={{ duration: reducedMotion ? 0.2 : 0.42, ease: EASES.editorialBezier }}
           className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#4A3C35] text-[#DBD6CC]"
         >
-          {/* Diffused Ambient Architectural Background */}
-          {residence.cover && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-              <img
-                src={residence.cover}
-                alt=""
-                className="h-full w-full scale-110 object-cover opacity-15 blur-2xl"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 80% 70% at 50% 45%, rgba(158,163,166,0.18) 0%, rgba(74,60,53,0.92) 72%, rgba(74,60,53,0.98) 100%)',
-                }}
-              />
-            </div>
-          )}
+          {/* Diffused Ambient Architectural Background (pure GPU radial gradient, zero heavy filter blur) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 78% 66% at 50% 42%, rgba(158,163,166,0.22) 0%, rgba(138,128,116,0.14) 42%, rgba(74,60,53,0.94) 76%, rgba(74,60,53,1) 100%)',
+            }}
+          />
 
           {/* Top Cinema Bar */}
-          <header className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#8A8074]/35 bg-[#4A3C35]/85 px-4 py-3 backdrop-blur-xl sm:px-8 sm:py-4">
+          <header className="doral-glass relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#8A8074]/35 bg-[#4A3C35]/88 px-4 py-3 sm:px-8 sm:py-4">
             <div className="flex items-center gap-3 sm:gap-5">
               <button
                 type="button"
@@ -228,7 +224,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors sm:px-4 ${
                     activeTab === 'gallery'
                       ? 'bg-[#DBD6CC] text-[#4A3C35]'
-                      : 'text-[#DBD6CC]/78 hover:text-[#DBD6CC]'
+                      : 'text-[#DBD6CC]/90 hover:text-[#DBD6CC]'
                   }`}
                 >
                   <ImageIcon className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -245,7 +241,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.14em] transition-colors sm:px-4 ${
                     activeTab === 'floorplan'
                       ? 'bg-[#DBD6CC] text-[#4A3C35]'
-                      : 'text-[#DBD6CC]/78 hover:text-[#DBD6CC]'
+                      : 'text-[#DBD6CC]/90 hover:text-[#DBD6CC]'
                   }`}
                 >
                   <Layers className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -283,7 +279,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                       dragConstraints={{ left: 0, right: 0 }}
                       dragElastic={0.18}
                       onDragEnd={handleGalleryDragEnd}
-                      className="relative h-full max-h-[64dvh] w-full cursor-grab overflow-hidden border border-[#8A8074]/40 bg-[#4A3C35]/70 backdrop-blur-md active:cursor-grabbing"
+                      className="doral-glass-soft relative h-full max-h-[64dvh] w-full cursor-grab overflow-hidden border border-[#8A8074]/40 bg-[#4A3C35]/72 active:cursor-grabbing"
                     >
                       <AnimatePresence mode="wait">
                         {currentPhoto && (
@@ -338,7 +334,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                             type="button"
                             onClick={goPrevPhoto}
                             aria-label={t.interiores.prev}
-                            className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/78 text-[#DBD6CC] backdrop-blur-md transition-all hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:left-5 sm:h-11 sm:w-11"
+                            className="doral-glass-soft absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/82 text-[#DBD6CC] transition-colors hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:left-5 sm:h-11 sm:w-11"
                           >
                             <ChevronLeft className="h-5 w-5" strokeWidth={1.5} />
                           </button>
@@ -346,7 +342,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                             type="button"
                             onClick={goNextPhoto}
                             aria-label={t.interiores.next}
-                            className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/78 text-[#DBD6CC] backdrop-blur-md transition-all hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:right-5 sm:h-11 sm:w-11"
+                            className="doral-glass-soft absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#DBD6CC]/30 bg-[#4A3C35]/82 text-[#DBD6CC] transition-colors hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:right-5 sm:h-11 sm:w-11"
                           >
                             <ChevronRight className="h-5 w-5" strokeWidth={1.5} />
                           </button>
@@ -364,7 +360,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                           key={photo.id}
                           type="button"
                           onClick={() => setPhotoIdx(idx)}
-                          className={`group relative h-14 w-24 shrink-0 overflow-hidden border transition-all sm:h-16 sm:w-28 ${
+                          className={`group relative h-14 w-24 shrink-0 overflow-hidden border transition-[border-color,opacity] sm:h-16 sm:w-28 ${
                             active
                               ? 'border-[#8294A4] opacity-100 ring-1 ring-[#8294A4]'
                               : 'border-[#9EA3A6]/25 opacity-55 hover:opacity-90'
@@ -419,7 +415,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
 
                       {/* Zoom Toolbar in #4A3C35 & #8294A4 */}
                       {currentPlan && (
-                        <div className="flex items-center gap-1 rounded-full border border-[#8A8074]/45 bg-[#4A3C35]/90 px-2 py-1 backdrop-blur-md">
+                        <div className="doral-glass-soft flex items-center gap-1 rounded-full border border-[#8A8074]/45 bg-[#4A3C35]/90 px-2 py-1">
                           <button
                             type="button"
                             onClick={() => adjustZoom(-0.4)}
@@ -473,8 +469,8 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                         backgroundImage:
                           'radial-gradient(circle at center, rgba(158,163,166,0.26) 0%, rgba(138,128,116,0.18) 45%, rgba(74,60,53,0.88) 100%)',
                       }}
-                      className={`relative flex min-h-[340px] flex-1 items-center justify-center overflow-hidden border border-[#8A8074]/45 bg-[#4A3C35]/72 p-4 backdrop-blur-xl sm:min-h-[480px] sm:p-7 ${
-                        zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
+                      className={`doral-glass relative flex min-h-[340px] flex-1 items-center justify-center overflow-hidden border border-[#8A8074]/45 bg-[#4A3C35]/74 p-4 sm:min-h-[480px] sm:p-7 ${
+                        zoom > 1 ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-zoom-in'
                       }`}
                     >
                       {currentPlan?.src ? (
@@ -488,10 +484,11 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                           className="flex items-center justify-center will-change-transform select-none"
                         >
                           {/* Soft Eye-Comfort Draft of Mist Mat with Subtle Border */}
-                          <div className="rounded-sm border border-[#8A8074]/45 bg-[#DBD6CC]/85 p-2.5 shadow-[0_22px_54px_rgba(74,60,53,0.48)] backdrop-blur-md sm:p-4">
+                          <div className="doral-glass-soft rounded-sm border border-[#8A8074]/45 bg-[#DBD6CC]/88 p-2.5 shadow-[0_22px_54px_rgba(74,60,53,0.48)] sm:p-4">
                             <SmartImage
                               src={currentPlan.src}
                               alt={`${residence.name} — ${currentPlan.label}`}
+                              priority
                               draggable={false}
                               className="max-h-[56dvh] w-auto max-w-full object-contain brightness-[0.95] contrast-[0.98]"
                             />
@@ -518,7 +515,7 @@ export function InteriorImmersiveModal({ residence, onClose }: InteriorImmersive
                   </div>
 
                   {/* Architectural Program Sidebar */}
-                  <aside className="flex flex-col justify-between border border-[#8A8074]/40 bg-[#4A3C35]/82 p-6 backdrop-blur-md lg:col-span-4">
+                  <aside className="doral-glass-soft flex flex-col justify-between border border-[#8A8074]/40 bg-[#4A3C35]/84 p-6 lg:col-span-4">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#8294A4]">
                         {residence.levels}

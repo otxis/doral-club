@@ -9,6 +9,7 @@ import {
 import { Expand } from 'lucide-react';
 import { ASSETS } from '../lib/assets';
 import { EASES, usePrefersReducedMotion } from '../lib/motion';
+import { useViewportVideo } from '../lib/useViewportVideo';
 import { useLanguage } from '../context/LanguageContext';
 import { getResidences, type ResidenceModel } from '../data/residences';
 import { SmartImage } from '../components/ui/SmartImage';
@@ -27,7 +28,24 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomingIn, setZoomingIn] = useState(false);
   const [openResidenceId, setOpenResidenceId] = useState<string | null>(null);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
   const zoomTimerRef = useRef<number | null>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktopViewport(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  const showBgVideo =
+    !reducedMotion && isDesktopViewport && Boolean(ASSETS.videos.interiores) && !openResidenceId;
+  useViewportVideo(bgVideoRef, showBgVideo);
 
   const dragX = useMotionValue(0);
   const dragRotate = useTransform(dragX, [-260, 0, 260], [-6.5, 0, 6.5]);
@@ -103,9 +121,10 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
 
   return (
     <section className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-clip bg-[#DBD6CC] px-4 pb-10 pt-24 text-[#4A3C35] sm:px-8 sm:pt-28 lg:px-14">
-      {/* Subtle Ambient Motion Backdrop */}
-      {!reducedMotion && ASSETS.videos.interiores && !openResidenceId && (
+      {/* Subtle Ambient Motion Backdrop (desktop/tablet only; viewport-paused) */}
+      {showBgVideo && ASSETS.videos.interiores && (
         <video
+          ref={bgVideoRef}
           src={ASSETS.videos.interiores}
           autoPlay
           muted
@@ -149,10 +168,10 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                className={`rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-all duration-300 ${
+                className={`rounded-full border px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 ${
                   selected
                     ? 'border-[#4A3C35] bg-[#4A3C35] text-[#DBD6CC]'
-                    : 'border-[#8A8074]/40 bg-[#9EA3A6]/20 text-[#4A3C35]/82 hover:border-[#8294A4] hover:bg-[#8294A4]/24 hover:text-[#4A3C35]'
+                    : 'border-[#8A8074]/50 bg-[#DBD6CC] text-[#4A3C35] hover:border-[#8294A4] hover:bg-[#8294A4]/28 hover:text-[#4A3C35]'
                 }`}
               >
                 {item.name.replace(/^(Vivienda |Residence )/, '')}
@@ -163,8 +182,8 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
       </motion.div>
 
       {/* Center Stage: 1-by-1 Large Physical Swipeable Card Deck */}
-      <div className="relative z-20 mx-auto my-6 flex w-full max-w-6xl flex-1 items-center justify-center sm:my-8">
-        <div className="relative h-[520px] w-full max-w-[1040px] sm:h-[570px] lg:h-[620px]">
+      <div className="relative z-20 mx-auto my-4 flex w-full max-w-6xl flex-1 items-center justify-center sm:my-6">
+        <div className="relative h-[470px] w-full max-w-[1040px] sm:h-[520px] md:h-[540px] lg:h-[480px] xl:h-[580px]">
           <AnimatePresence initial={false}>
             {deckOrder.map(({ residence, depth }) => {
               const isFront = depth === 0;
@@ -216,18 +235,16 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                     isFront ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'
                   }`}
                 >
-                  {/* Full-Bleed Architectural Facade with GTA Dive Transform */}
+                  {/* Full-Bleed Architectural Facade with GPU-Only GTA Dive Transform */}
                   <motion.div
                     animate={
                       isTargetZooming
                         ? {
                             scale: 2.35,
-                            filter: 'blur(9px) brightness(1.14)',
-                            opacity: 0.15,
+                            opacity: 0.14,
                           }
                         : {
                             scale: 1,
-                            filter: 'blur(0px) brightness(1)',
                             opacity: 1,
                           }
                     }
@@ -267,7 +284,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                   >
                     {/* Card Top Metadata */}
                     <div className="flex items-start justify-between gap-4">
-                      <span className="inline-flex items-center gap-2 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/62 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md">
+                      <span className="doral-glass-soft inline-flex items-center gap-2 rounded-full border border-[#DBD6CC]/28 bg-[#4A3C35]/68 px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#8294A4]" />
                         {residence.levels}
                       </span>
@@ -292,7 +309,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                           {residence.specs.map((spec) => (
                             <span
                               key={spec}
-                              className="border border-[#DBD6CC]/25 bg-[#4A3C35]/60 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#DBD6CC]/92 backdrop-blur-sm sm:text-[11px]"
+                              className="doral-glass-soft border border-[#DBD6CC]/25 bg-[#4A3C35]/64 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-[#DBD6CC]/92 sm:text-[11px]"
                             >
                               {spec}
                             </span>
@@ -305,7 +322,7 @@ export function InterioresView({ onModalStateChange }: InterioresViewProps) {
                           type="button"
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={() => handleEnterResidence(residence)}
-                          className="group relative inline-flex items-center gap-3 rounded-full border border-[#DBD6CC]/45 bg-[#DBD6CC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.38)] transition-all duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:px-7"
+                          className="group relative inline-flex items-center gap-3 rounded-full border border-[#DBD6CC]/45 bg-[#DBD6CC] px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.2em] text-[#4A3C35] shadow-[0_14px_34px_rgba(74,60,53,0.38)] transition-colors duration-300 hover:border-[#8294A4] hover:bg-[#8294A4] hover:text-[#4A3C35] sm:px-7"
                         >
                           <Expand
                             className="h-4 w-4 transition-transform duration-300 group-hover:scale-110"

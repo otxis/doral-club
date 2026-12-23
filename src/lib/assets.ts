@@ -51,8 +51,20 @@ export function findDoc(extension = '.pdf'): { url: string; filename: string } |
 export const ASSETS = {
   logo: findImage(['logo.']),
   porteria: findImage('77C4AF45'),
+  porteriaSunset: findImage('229a6d80'),
   aerea3d: findImage('98FEEA4B'),
-  masterplan: findImage('IMG_1468'),
+  aerialGallery: {
+    clubCore: findImage('98FEEA4B'),
+    panoramicRoute90: findImage('00606bf9'),
+    eastSports: findImage('1c8c3dc0'),
+    westClub: findImage('a54a245e'),
+  },
+  masterplan: findImage('414b45b7') ?? findImage('IMG_1468'),
+  masterplanLayers: {
+    base: findImage('414b45b7') ?? findImage('IMG_1468'),
+    stages: findImage('cc5ccdbe'),
+    lots: findImage('0a453e0e'),
+  },
   piscinaPrimary: findImage('415B321C'),
   piscinaSecondary: findImage('67DC74BF'),
   salonInterior: findImage('IMG_1463'),
